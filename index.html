@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Digital Kepengurusan RT 04</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 500px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+
+    h2, h3 { margin-top: 0; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: -10px; margin-bottom: 18px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    select, input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.btn-danger { background: var(--danger); margin-top: 10px; }
+    button.btn-sm { padding: 7px 12px; font-size: 12px; width: auto; }
+
+    .hidden { display: none !important; }
+
+    /* Header Dashboard */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #ccfbf1;
+      color: var(--primary-dark);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .menu-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-align: left;
+      padding: 13px;
+    }
+    .menu-btn.active {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+    }
+    .menu-btn span { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 3px; }
+
+    .alert-lock {
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      border: 1px solid #fecaca;
+    }
+
+    /* Styling Bagan Struktur Organisasi */
+    .org-tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 12px 0 18px;
+    }
+    .org-node {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      width: 100%;
+    }
+    .org-node.ketua {
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      color: #fff;
+      border: none;
+      max-width: 260px;
+    }
+    .org-node.ketua .org-role { color: #99f6e4; }
+    .org-node.ketua .org-phone { color: #e2e8f0; }
+
+    .org-role {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+    }
+    .org-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 3px 0 2px;
+    }
+    .org-phone {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .org-line-v {
+      width: 2px;
+      height: 18px;
+      background: #94a3b8;
+    }
+    .org-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    .org-seksi-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .log-item {
+      font-size: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <div id="loginSection" class="card">
+    <h2>Login Pengurus RT 04</h2>
+    <p class="subtitle">Pilih jabatan dan masukkan kata sandi masing-masing</p>
+
+    <label for="roleSelect">Jabatan</label>
+    <select id="roleSelect">
+      <option value="ketua">Ketua RT</option>
+      <option value="bendahara">Bendahara</option>
+      <option value="sekretaris">Sekretaris</option>
+      <option value="pengurus">Pengurus RT</option>
+    </select>
+
+    <label for="passwordInput">Kata Sandi</label>
+    <input type="password" id="passwordInput" placeholder="Masukkan kata sandi..." />
+
+    <button id="btnLogin">Masuk Dashboard</button>
+    <p id="loginError" style="color: var(--danger); font-size: 13px; margin-top: 10px;"></p>
+  </div>
+
+  <!-- ==================== HALAMAN DASHBOARD ==================== -->
+  <div id="dashboardSection" class="hidden">
+
+    <div class="card topbar">
+      <div>
+        <div style="font-size: 12px; color: var(--muted);">Login sebagai:</div>
+        <strong id="activeRoleName" style="font-size: 17px;">-</strong>
+      </div>
+      <div style="text-align: right;">
+        <span class="badge" id="activeRoleBadge">ROLE</span><br/>
+        <button id="btnLogout" class="btn-sm btn-danger" style="margin-top: 6px;">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Navigasi Menu sesuai Hak Akses -->
+    <div class="menu-grid">
+      <button class="menu-btn active" data-tab="tabStruktur" id="navStruktur">
+        🏛️ Struktur RT
+        <span id="descStruktur">Lihat Bagan</span>
+      </button>
+      <button class="menu-btn" data-tab="tabKas" id="navKas">
+        💰 Kas & Iuran
+        <span id="descKas">Lihat & Edit</span>
+      </button>
+      <button class="menu-btn" data-tab="tabWarga" id="navWarga">
+        👥 Data Warga
+        <span id="descWarga">Lihat & Edit</span>
+      </button>
+      <button class="menu-btn" data-tab="tabKegiatan" id="navKegiatan">
+        📢 Info & Kegiatan
+        <span id="descKegiatan">Input Laporan</span>
+      </button>
+      <button class="menu-btn hidden" data-tab="tabPengaturan" id="navPengaturan" style="grid-column: span 2;">
+        🔐 Kelola Sandi Pengurus
+        <span>Khusus Ketua RT</span>
+      </button>
+    </div>
+
+    <!-- TAB BARU: BAGAN STRUKTUR ORGANISASI RT -->
+    <div id="tabStruktur" class="card tab-content">
+      <h3>🏛️ Struktur Organisasi RT 04</h3>
+      <p class="subtitle">Periode Kepengurusan Berjalan</p>
+
+      <!-- Tampilan Bagan Visual (Semua Jabatan Bisa Melihat) -->
+      <div class="org-tree">
+        <!-- Level 1: Ketua RT -->
+        <div class="org-node ketua">
+          <div class="org-role">Ketua RT 04</div>
+          <div class="org-name" id="viewKetuaNama">Memuat...</div>
+          <div class="org-phone" id="viewKetuaHp">-</div>
+        </div>
+
+        <div class="org-line-v"></div>
+
+        <!-- Level 2: Sekretaris & Bendahara -->
+        <div class="org-row-2">
+          <div class="org-node">
+            <div class="org-role">Sekretaris</div>
+            <div class="org-name" id="viewSekretarisNama">-</div>
+            <div class="org-phone" id="viewSekretarisHp">-</div>
+          </div>
+          <div class="org-node">
+            <div class="org-role">Bendahara</div>
+            <div class="org-name" id="viewBendaharaNama">-</div>
+            <div class="org-phone" id="viewBendaharaHp">-</div>
+          </div>
+        </div>
+
+        <div class="org-line-v"></div>
+
+        <!-- Level 3: Seksi-Seksi Pengurus RT -->
+        <div class="org-row-2">
+          <div class="org-node">
+            <div class="org-role">Sie. Keamanan</div>
+            <div class="org-name" id="viewKeamananNama">-</div>
+            <div class="org-phone" id="viewKeamananHp">-</div>
+          </div>
+          <div class="org-node">
+            <div class="org-role">Sie. Pembangunan</div>
+            <div class="org-name" id="viewPembangunanNama">-</div>
+            <div class="org-phone" id="viewPembangunanHp">-</div>
+          </div>
+          <div class="org-node">
+            <div class="org-role">Sie. Sosial & Humas</div>
+            <div class="org-name" id="viewHumasNama">-</div>
+            <div class="org-phone" id="viewHumasHp">-</div>
+          </div>
+          <div class="org-node">
+            <div class="org-role">Sie. Pemuda & Olahraga</div>
+            <div class="org-name" id="viewPemudaNama">-</div>
+            <div class="org-phone" id="viewPemudaHp">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifikasi Lock untuk Non-Ketua RT -->
+      <div id="lockStruktur" class="alert-lock hidden">
+        🔒 Mode Baca Saja. Hanya <b>Ketua RT</b> yang dapat mengubah susunan pengurus.
+      </div>
+
+      <!-- Form Edit Struktur (Hanya Muncul untuk Ketua RT) -->
+      <div id="formStruktur" class="hidden" style="border-top: 1px solid var(--border); padding-top: 16px;">
+        <h4 style="margin: 0 0 12px; color: var(--primary-dark);">✏️ Edit Susunan Pengurus RT</h4>
+
+        <label>Ketua RT (Nama & No. WA)</label>
+        <div class="org-row-2">
+          <input type="text" id="editKetuaNama" placeholder="Nama Ketua RT" />
+          <input type="text" id="editKetuaHp" placeholder="No. HP / WA" />
+        </div>
+
+        <label>Sekretaris (Nama & No. WA)</label>
+        <div class="org-row-2">
+          <input type="text" id="editSekretarisNama" placeholder="Nama Sekretaris" />
+          <input type="text" id="editSekretarisHp" placeholder="No. HP / WA" />
+        </div>
+
+        <label>Bendahara (Nama & No. WA)</label>
+        <div class="org-row-2">
+          <input type="text" id="editBendaharaNama" placeholder="Nama Bendahara" />
+          <input type="text" id="editBendaharaHp" placeholder="No. HP / WA" />
+        </div>
+
+        <label>Seksi Keamanan (Nama & No. WA)</label>
+        <div class="org-row-2">
+          <input type="text" id="editKeamananNama" placeholder="Nama Koordinator" />
+          <input type="text" id="editKeamananHp" placeholder="No. HP / WA" />
+        </div>
+
+        <label>Seksi Pembangunan & Lingkungan</label>
+        <div class="org-row-2">
+          <input type="text" id="editPembangunanNama" placeholder="Nama Koordinator" />
+          <input type="text" id="editPembangunanHp" placeholder="No. HP / WA" />
+        </div>
+
+        <label>Seksi Sosial & Humas</label>
+        <div class="org-row-2">
+          <input type="text" id="editHumasNama" placeholder="Nama Koordinator" />
+          <input type="text" id="editHumasHp" placeholder="No. HP / WA" />
+        </div>
+
+        <label>Seksi Pemuda & Olahraga</label>
+        <div class="org-row-2">
+          <input type="text" id="editPemudaNama" placeholder="Nama Koordinator" />
+          <input type="text" id="editPemudaHp" placeholder="No. HP / WA" />
+        </div>
+
+        <button id="btnSimpanStruktur">Simpan Bagan Struktur RT</button>
+      </div>
+    </div>
+
+    <!-- TAB KAS & IURAN (Edit: Ketua & Bendahara | Lainnya: Hanya Lihat) -->
+    <div id="tabKas" class="card tab-content hidden">
+      <h3>💰 Keuangan & Iuran Warga</h3>
+      <div id="lockKas" class="alert-lock hidden">
+        🔒 Mode Baca Saja. Hanya <b>Ketua RT</b> dan <b>Bendahara</b> yang dapat mengubah data kas.
+      </div>
+      <div id="formKas">
+        <label>Keterangan Transaksi</label>
+        <input type="text" id="kasKet" placeholder="Contoh: Iuran Blok A1 / Beli Lampu Jalan" />
+        <label>Nominal (Rp)</label>
+        <input type="number" id="kasNominal" placeholder="50000" />
+        <button id="btnSimpanKas">Simpan Transaksi Kas</button>
+      </div>
+    </div>
+
+    <!-- TAB DATA WARGA (Edit: Ketua & Sekretaris | Lainnya: Hanya Lihat) -->
+    <div id="tabWarga" class="card tab-content hidden">
+      <h3>👥 Administrasi Data Warga</h3>
+      <div id="lockWarga" class="alert-lock hidden">
+        🔒 Mode Baca Saja. Hanya <b>Ketua RT</b> dan <b>Sekretaris</b> yang dapat mengedit data warga.
+      </div>
+      <div id="formWarga">
+        <label>Nama Kepala Keluarga</label>
+        <input type="text" id="wargaNama" placeholder="Nama lengkap warga..." />
+        <label>Nomor Rumah / Blok</label>
+        <input type="text" id="wargaBlok" placeholder="Contoh: Blok B2 No. 10" />
+        <button id="btnSimpanWarga">Simpan Data Warga</button>
+      </div>
+    </div>
+
+    <!-- TAB INFO & KEGIATAN (Semua Pengurus Bisa Input) -->
+    <div id="tabKegiatan" class="card tab-content hidden">
+      <h3>📢 Laporan Kegiatan & Keamanan</h3>
+      <label>Judul / Agenda Kegiatan</label>
+      <input type="text" id="kegiatanJudul" placeholder="Contoh: Kerja Bakti Minggu Pagi" />
+      <button id="btnSimpanKegiatan">Posting Pengumuman</button>
+    </div>
+
+    <!-- TAB KELOLA SANDI PENGURUS (Khusus Ketua RT) -->
+    <div id="tabPengaturan" class="card tab-content hidden">
+      <h3>🔐 Ubah Kata Sandi Pengurus</h3>
+      <p class="subtitle">Hanya Ketua RT yang dapat memperbarui kata sandi jabatan.</p>
+
+      <label>Sandi Ketua RT</label>
+      <input type="text" id="setPassKetua" />
+
+      <label>Sandi Bendahara</label>
+      <input type="text" id="setPassBendahara" />
+
+      <label>Sandi Sekretaris</label>
+      <input type="text" id="setPassSekretaris" />
+
+      <label>Sandi Pengurus RT</label>
+      <input type="text" id="setPassPengurus" />
+
+      <button id="btnUpdateSandi">Simpan Semua Kata Sandi</button>
+    </div>
+
+    <!-- RIWAYAT AKTIVITAS ADMIN -->
+    <div class="card">
+      <h3>🕒 Log Aktivitas Pengurus</h3>
+      <div id="logList" style="color: var(--muted); font-size: 13px;">Memuat riwayat...</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== FIREBASE SDK & LOGIC ==================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  // 1. GANTI DENGAN KONFIGURASI FIREBASE PROJECT ANDA
+  const firebaseConfig = {
+    apiKey: "ISI_API_KEY_ANDA",
+    authDomain: "aplikasi-rt-04.firebaseapp.com",
+    databaseURL: "https://aplikasi-rt-04-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "aplikasi-rt-04",
+    storageBucket: "aplikasi-rt-04.appspot.com",
+    messagingSenderId: "ISI_SENDER_ID",
+    appId: "ISI_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // 2. DEFINISI HAK AKSES PER JABATAN
+  const ROLE_CONFIG = {
+    ketua: {
+      label: "Ketua RT",
+      canEditStruktur: true,
+      canEditKas: true,
+      canEditWarga: true,
+      canEditKegiatan: true,
+      canManagePassword: true
+    },
+    bendahara: {
+      label: "Bendahara",
+      canEditStruktur: false,
+      canEditKas: true,
+      canEditWarga: false,
+      canEditKegiatan: true,
+      canManagePassword: false
+    },
+    sekretaris: {
+      label: "Sekretaris",
+      canEditStruktur: false,
+      canEditKas: false,
+      canEditWarga: true,
+      canEditKegiatan: true,
+      canManagePassword: false
+    },
+    pengurus: {
+      label: "Pengurus RT",
+      canEditStruktur: false,
+      canEditKas: false,
+      canEditWarga: false,
+      canEditKegiatan: true,
+      canManagePassword: false
+    }
+  };
+
+  // Kata sandi default
+  const DEFAULT_PASSWORDS = {
+    ketua: "ketua04",
+    bendahara: "bendahara04",
+    sekretaris: "sekretaris04",
+    pengurus: "pengurus04"
+  };
+
+  // Data default struktur organisasi RT
+  const DEFAULT_STRUKTUR = {
+    ketua: { nama: "Akhmad Prasetyotomo", hp: "08xx-xxxx-xxxx" },
+    sekretaris: { nama: "Belum diisi", hp: "-" },
+    bendahara: { nama: "Belum diisi", hp: "-" },
+    keamanan: { nama: "Belum diisi", hp: "-" },
+    pembangunan: { nama: "Belum diisi", hp: "-" },
+    humas: { nama: "Belum diisi", hp: "-" },
+    pemuda: { nama: "Belum diisi", hp: "-" }
+  };
+
+  async function ensureAuthNode() {
+    const authRef = ref(db, "config/admin_auth");
+    const snap = await get(authRef);
+    if (!snap.exists()) {
+      await set(authRef, DEFAULT_PASSWORDS);
+    }
+    return snap.exists() ? snap.val() : DEFAULT_PASSWORDS;
+  }
+
+  async function catatLog(roleLabel, aktivitas) {
+    const waktu = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+    await push(ref(db, "logs_admin"), {
+      role: roleLabel,
+      aktivitas: aktivitas,
+      waktu: waktu
+    });
+  }
+
+  // Muat & Pantau Realtime Bagan Struktur Organisasi RT
+  function initStrukturListener() {
+    onValue(ref(db, "struktur_rt"), (snap) => {
+      const data = snap.exists() ? snap.val() : DEFAULT_STRUKTUR;
+
+      // Update tampilan bagan visual
+      document.getElementById("viewKetuaNama").textContent = data.ketua?.nama || "-";
+      document.getElementById("viewKetuaHp").textContent = data.ketua?.hp || "-";
+
+      document.getElementById("viewSekretarisNama").textContent = data.sekretaris?.nama || "-";
+      document.getElementById("viewSekretarisHp").textContent = data.sekretaris?.hp || "-";
+
+      document.getElementById("viewBendaharaNama").textContent = data.bendahara?.nama || "-";
+      document.getElementById("viewBendaharaHp").textContent = data.bendahara?.hp || "-";
+
+      document.getElementById("viewKeamananNama").textContent = data.keamanan?.nama || "-";
+      document.getElementById("viewKeamananHp").textContent = data.keamanan?.hp || "-";
+
+      document.getElementById("viewPembangunanNama").textContent = data.pembangunan?.nama || "-";
+      document.getElementById("viewPembangunanHp").textContent = data.pembangunan?.hp || "-";
+
+      document.getElementById("viewHumasNama").textContent = data.humas?.nama || "-";
+      document.getElementById("viewHumasHp").textContent = data.humas?.hp || "-";
+
+      document.getElementById("viewPemudaNama").textContent = data.pemuda?.nama || "-";
+      document.getElementById("viewPemudaHp").textContent = data.pemuda?.hp || "-";
+
+      // Isi form edit (jika Ketua RT login)
+      document.getElementById("editKetuaNama").value = data.ketua?.nama || "";
+      document.getElementById("editKetuaHp").value = data.ketua?.hp || "";
+
+      document.getElementById("editSekretarisNama").value = data.sekretaris?.nama || "";
+      document.getElementById("editSekretarisHp").value = data.sekretaris?.hp || "";
+
+      document.getElementById("editBendaharaNama").value = data.bendahara?.nama || "";
+      document.getElementById("editBendaharaHp").value = data.bendahara?.hp || "";
+
+      document.getElementById("editKeamananNama").value = data.keamanan?.nama || "";
+      document.getElementById("editKeamananHp").value = data.keamanan?.hp || "";
+
+      document.getElementById("editPembangunanNama").value = data.pembangunan?.nama || "";
+      document.getElementById("editPembangunanHp").value = data.pembangunan?.hp || "";
+
+      document.getElementById("editHumasNama").value = data.humas?.nama || "";
+      document.getElementById("editHumasHp").value = data.humas?.hp || "";
+
+      document.getElementById("editPemudaNama").value = data.pemuda?.nama || "";
+      document.getElementById("editPemudaHp").value = data.pemuda?.hp || "";
+    });
+  }
+
+  // Terapkan Tampilan & Hak Akses Dashboard
+  function renderDashboard(roleKey) {
+    const config = ROLE_CONFIG[roleKey];
+    if (!config) return;
+
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("dashboardSection").classList.remove("hidden");
+
+    document.getElementById("activeRoleName").textContent = config.label;
+    document.getElementById("activeRoleBadge").textContent = roleKey.toUpperCase();
+
+    // Hak Akses Struktur Organisasi RT (Hanya Ketua RT yang bisa Edit)
+    document.getElementById("formStruktur").classList.toggle("hidden", !config.canEditStruktur);
+    document.getElementById("lockStruktur").classList.toggle("hidden", config.canEditStruktur);
+    document.getElementById("descStruktur").textContent = config.canEditStruktur ? "Lihat & Edit" : "Hanya Lihat";
+
+    // Hak Akses Kas
+    document.getElementById("formKas").classList.toggle("hidden", !config.canEditKas);
+    document.getElementById("lockKas").classList.toggle("hidden", config.canEditKas);
+    document.getElementById("descKas").textContent = config.canEditKas ? "Akses Penuh" : "Hanya Lihat";
+
+    // Hak Akses Warga
+    document.getElementById("formWarga").classList.toggle("hidden", !config.canEditWarga);
+    document.getElementById("lockWarga").classList.toggle("hidden", config.canEditWarga);
+    document.getElementById("descWarga").textContent = config.canEditWarga ? "Akses Penuh" : "Hanya Lihat";
+
+    // Hak Akses Pengaturan Sandi (Khusus Ketua RT)
+    document.getElementById("navPengaturan").classList.toggle("hidden", !config.canManagePassword);
+
+    if (config.canManagePassword) {
+      get(ref(db, "config/admin_auth")).then((snap) => {
+        const data = snap.val() || DEFAULT_PASSWORDS;
+        document.getElementById("setPassKetua").value = data.ketua || "";
+        document.getElementById("setPassBendahara").value = data.bendahara || "";
+        document.getElementById("setPassSekretaris").value = data.sekretaris || "";
+        document.getElementById("setPassPengurus").value = data.pengurus || "";
+      });
+    }
+
+    initStrukturListener();
+  }
+
+  // Simpan Bagan Struktur Organisasi RT (Khusus Ketua RT)
+  document.getElementById("btnSimpanStruktur").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_CONFIG[roleKey]?.canEditStruktur) return alert("Hanya Ketua RT yang berhak mengubah struktur!");
+
+    const strukturData = {
+      ketua: {
+        nama: document.getElementById("editKetuaNama").value.trim() || "-",
+        hp: document.getElementById("editKetuaHp").value.trim() || "-"
+      },
+      sekretaris: {
+        nama: document.getElementById("editSekretarisNama").value.trim() || "-",
+        hp: document.getElementById("editSekretarisHp").value.trim() || "-"
+      },
+      bendahara: {
+        nama: document.getElementById("editBendaharaNama").value.trim() || "-",
+        hp: document.getElementById("editBendaharaHp").value.trim() || "-"
+      },
+      keamanan: {
+        nama: document.getElementById("editKeamananNama").value.trim() || "-",
+        hp: document.getElementById("editKeamananHp").value.trim() || "-"
+      },
+      pembangunan: {
+        nama: document.getElementById("editPembangunanNama").value.trim() || "-",
+        hp: document.getElementById("editPembangunanHp").value.trim() || "-"
+      },
+      humas: {
+        nama: document.getElementById("editHumasNama").value.trim() || "-",
+        hp: document.getElementById("editHumasHp").value.trim() || "-"
+      },
+      pemuda: {
+        nama: document.getElementById("editPemudaNama").value.trim() || "-",
+        hp: document.getElementById("editPemudaHp").value.trim() || "-"
+      }
+    };
+
+    await set(ref(db, "struktur_rt"), strukturData);
+    await catatLog(ROLE_CONFIG[roleKey].label, "Memperbarui bagan struktur organisasi RT");
+    alert("Bagan struktur organisasi RT berhasil diperbarui!");
+  });
+
+  // Proses Login
+  document.getElementById("btnLogin").addEventListener("click", async () => {
+    const roleKey = document.getElementById("roleSelect").value;
+    const inputPass = document.getElementById("passwordInput").value.trim();
+    const errorEl = document.getElementById("loginError");
+    errorEl.textContent = "";
+
+    if (!inputPass) {
+      errorEl.textContent = "Kata sandi wajib diisi.";
+      return;
+    }
+
+    try {
+      const passwords = await ensureAuthNode();
+      if (passwords[roleKey] === inputPass) {
+        sessionStorage.setItem("rt04_role", roleKey);
+        await catatLog(ROLE_CONFIG[roleKey].label, "Login ke dashboard");
+        renderDashboard(roleKey);
+      } else {
+        errorEl.textContent = "Kata sandi salah untuk jabatan " + ROLE_CONFIG[roleKey].label + ".";
+      }
+    } catch (err) {
+      errorEl.textContent = "Gagal terhubung ke Firebase: " + err.message;
+    }
+  });
+
+  // Proses Logout
+  document.getElementById("btnLogout").addEventListener("click", () => {
+    sessionStorage.removeItem("rt04_role");
+    location.reload();
+  });
+
+  // Navigasi Tab Menu
+  document.querySelectorAll(".menu-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".menu-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach((t) => t.classList.add("hidden"));
+
+      btn.classList.add("active");
+      const targetId = btn.getAttribute("data-tab");
+      document.getElementById(targetId).classList.remove("hidden");
+    });
+  });
+
+  // Simpan Transaksi Kas
+  document.getElementById("btnSimpanKas").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_CONFIG[roleKey]?.canEditKas) return alert("Akses ditolak!");
+
+    const ket = document.getElementById("kasKet").value.trim();
+    const nominal = Number(document.getElementById("kasNominal").value);
+    if (!ket || !nominal) return alert("Lengkapi keterangan dan nominal!");
+
+    await push(ref(db, "kas_rt"), { keterangan: ket, nominal, tanggal: Date.now() });
+    await catatLog(ROLE_CONFIG[roleKey].label, `Input kas: ${ket} (Rp ${nominal.toLocaleString("id-ID")})`);
+    document.getElementById("kasKet").value = "";
+    document.getElementById("kasNominal").value = "";
+    alert("Transaksi kas berhasil disimpan!");
+  });
+
+  // Simpan Data Warga
+  document.getElementById("btnSimpanWarga").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_CONFIG[roleKey]?.canEditWarga) return alert("Akses ditolak!");
+
+    const nama = document.getElementById("wargaNama").value.trim();
+    const blok = document.getElementById("wargaBlok").value.trim();
+    if (!nama || !blok) return alert("Lengkapi nama dan blok rumah!");
+
+    await push(ref(db, "data_warga"), { nama, blok });
+    await catatLog(ROLE_CONFIG[roleKey].label, `Tambah/edit warga: ${nama} (${blok})`);
+    document.getElementById("wargaNama").value = "";
+    document.getElementById("wargaBlok").value = "";
+    alert("Data warga berhasil disimpan!");
+  });
+
+  // Simpan Kegiatan
+  document.getElementById("btnSimpanKegiatan").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    const judul = document.getElementById("kegiatanJudul").value.trim();
+    if (!judul) return alert("Isi judul kegiatan!");
+
+    await push(ref(db, "kegiatan_rt"), { judul, tanggal: Date.now() });
+    await catatLog(ROLE_CONFIG[roleKey].label, `Posting info: ${judul}`);
+    document.getElementById("kegiatanJudul").value = "";
+    alert("Pengumuman berhasil diposting!");
+  });
+
+  // Update Semua Kata Sandi (Khusus Ketua RT)
+  document.getElementById("btnUpdateSandi").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_CONFIG[roleKey]?.canManagePassword) return alert("Hanya Ketua RT yang berhak!");
+
+    const updated = {
+      ketua: document.getElementById("setPassKetua").value.trim(),
+      bendahara: document.getElementById("setPassBendahara").value.trim(),
+      sekretaris: document.getElementById("setPassSekretaris").value.trim(),
+      pengurus: document.getElementById("setPassPengurus").value.trim()
+    };
+
+    if (!updated.ketua || !updated.bendahara || !updated.sekretaris || !updated.pengurus) {
+      return alert("Semua kolom kata sandi tidak boleh kosong!");
+    }
+
+    await set(ref(db, "config/admin_auth"), updated);
+    await catatLog(ROLE_CONFIG[roleKey].label, "Memperbarui kata sandi pengurus");
+    alert("Semua kata sandi berhasil diperbarui!");
+  });
+
+  // Realtime Listener Log Aktivitas (5 Terbaru)
+  onValue(ref(db, "logs_admin"), (snapshot) => {
+    const logList = document.getElementById("logList");
+    if (!snapshot.exists()) {
+      logList.textContent = "Belum ada aktivitas tercatat.";
+      return;
+    }
+    const items = Object.values(snapshot.val()).reverse().slice(0, 5);
+    logList.innerHTML = items.map(item => `
+      <div class="log-item">
+        <strong>[${item.role}]</strong> ${item.aktivitas}
+        <div style="color: var(--muted); font-size: 11px;">${item.waktu}</div>
+      </div>
+    `).join("");
+  });
+
+  // Cek sesi login saat halaman di-refresh
+  const savedRole = sessionStorage.getItem("rt04_role");
+  if (savedRole && ROLE_CONFIG[savedRole]) {
+    renderDashboard(savedRole);
+  }
+</script>
+</body>
+</html>
