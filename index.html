@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Portal Digital RT 04 — Luxury Edition v2</title>
+
+  <!-- Meta Tag PWA Standalone Layar Penuh (Mobile-First) -->
+  <meta name="theme-color" content="#064e3b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Portal RT 04">
+
+  <!-- Inline SVG Luxury Shield Favicon -->
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 68L410 124V256C410 366 256 446 256 446S102 366 102 256V124L256 68Z' fill='rgba(255,255,255,0.12)' stroke='%23d4af37' stroke-width='16'/%3E%3Cpath d='M256 140L346 210H316V286H196V210H166L256 140Z' fill='%23ffffff'/%3E%3Crect x='236' y='236' width='40' height='50' fill='%23064e3b'/%3E%3Ctext x='256' y='362' font-family='sans-serif' font-weight='800' font-size='72' fill='%23fde68a' text-anchor='middle'%3ERT 04%3C/text%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Firebase Compat SDK v10.12.2 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gold: {
+              300: '#fde68a',
+              400: '#f5d061',
+              500: '#d4af37',
+              600: '#b59226',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    #root {
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header Khusus Warga: Emerald Segar & Elegan */
+    .header-warga {
+      background: linear-gradient(135deg, #043927 0%, #065f46 58%, #047857 100%);
+      padding-top: max(14px, env(safe-area-inset-top));
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.45);
+    }
+
+    /* Header Khusus Admin Command Center: Obsidian Emerald & Gold */
+    .header-admin {
+      background: linear-gradient(135deg, #021d15 0%, #043927 55%, #064e3b 100%);
+      padding-top: max(14px, env(safe-area-inset-top));
+      border-bottom: 2px solid #d4af37;
+    }
+
+    .luxury-emerald-card {
+      background: linear-gradient(135deg, #032d20 0%, #064e3b 52%, #065f46 100%);
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      box-shadow: 0 12px 28px -8px rgba(4, 57, 39, 0.42);
+    }
+
+    .luxury-obsidian-card {
+      background: linear-gradient(135deg, #021a13 0%, #053829 60%, #064e3b 100%);
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      box-shadow: 0 14px 30px -8px rgba(2, 26, 19, 0.55);
+    }
+
+    .luxury-gold-btn {
+      background: linear-gradient(135deg, #d4af37 0%, #f5d061 50%, #b59226 100%);
+      color: #032d20;
+      font-weight: 800;
+      box-shadow: 0 6px 18px -4px rgba(212, 175, 55, 0.45);
+    }
+
+    .luxury-gold-btn:active {
+      transform: scale(0.98);
+    }
+
+    .gold-divider {
+      border-color: rgba(212, 175, 55, 0.3);
+    }
+
+    #app-main {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    #app-nav-warga, #app-nav-admin {
+      padding-top: 9px;
+      padding-bottom: max(15px, env(safe-area-inset-bottom));
+    }
+
+    #app-main::-webkit-scrollbar {
+      width: 4px;
+    }
+    #app-main::-webkit-scrollbar-thumb {
+      background-color: rgba(212, 175, 55, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
+
+<div id="root" class="bg-slate-50 dark:bg-slate-900 shadow-2xl border-x border-slate-200/80 dark:border-slate-800">
+
+  <!-- ==================== DYNAMIC LUXURY HEADER ==================== -->
+  <header id="app-header" class="header-warga px-4 pb-3.5 text-white shrink-0 z-20 transition-all duration-300">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div id="headerIconBox" class="w-10 h-10 rounded-xl bg-emerald-950/75 border border-gold-500/60 flex items-center justify-center shadow-inner shrink-0">
+          <i id="headerMainIcon" data-lucide="home" class="w-5 h-5 text-gold-400"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 id="headerTitle" class="text-base font-extrabold tracking-tight text-white leading-none">PORTAL WARGA RT 04</h1>
+            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-300 border border-gold-500/40">RW 013</span>
+          </div>
+          <p id="headerSubtitle" class="text-[11px] text-emerald-100/85 mt-1">Graha Harapan Regency • Layanan & Transparansi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Toggle Dark Mode -->
+        <button id="btnThemeToggle" title="Ganti Tema" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-gold-500/30 flex items-center justify-center text-gold-300 transition">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Tombol Login Pengurus (Tampil di Mode Warga) -->
+        <button id="btnOpenLogin" class="px-3 h-9 rounded-xl luxury-gold-btn text-xs flex items-center gap-1.5 transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>Pengurus</span>
+        </button>
+
+        <!-- Tombol Keluar Admin (Tampil saat Sesi Pengurus Aktif) -->
+        <button id="btnLogout" class="hidden px-2.5 h-9 rounded-xl bg-rose-600/90 hover:bg-rose-600 border border-rose-400/40 text-white text-xs font-bold flex items-center gap-1 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Command Bar Khusus Pengurus (Muncul saat Login sebagai Admin) -->
+    <div id="adminCommandStrip" class="hidden mt-3 pt-2.5 border-t gold-divider flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse shrink-0"></span>
+        <strong id="activeRoleLabel" class="text-gold-300 font-extrabold truncate">-</strong>
+        <span id="activeRoleScope" class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-300 border border-gold-500/40 shrink-0">-</span>
+      </div>
+
+      <!-- Switcher Cepat: Command Center vs Pratinjau Warga -->
+      <button id="btnToggleViewMode" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-gold-500/40 text-[11px] font-semibold text-gold-300 flex items-center gap-1 shrink-0 transition">
+        <i data-lucide="eye" class="w-3 h-3"></i>
+        <span id="toggleViewLabel">Lihat Tampilan Warga</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="app-main" class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+
+    <!-- ===================================================================== -->
+    <!-- BAGIAN A: EKOSISTEM TAMPILAN WARGA (PUBLIC RESIDENT PORTAL)           -->
+    <!-- ===================================================================== -->
+    <div id="wargaEcosystem" class="space-y-4">
+
+      <!-- TAB WARGA 1: BERANDA & LAYANAN MANDIRI -->
+      <section id="wargaTabBeranda" class="warga-panel space-y-4">
+        <!-- Kartu Saldo Kas Transparan -->
+        <div class="luxury-emerald-card rounded-2xl p-4 text-white relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-gold-500/15 blur-xl pointer-events-none"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-widest text-gold-300 font-semibold flex items-center gap-1.5">
+              <i data-lucide="landmark" class="w-3.5 h-3.5 text-gold-400"></i>
+              Transparansi Saldo Kas RT 04
+            </span>
+            <span id="dbStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/30 text-emerald-200 border border-gold-500/30">
+              Live Sync
+            </span>
+          </div>
+
+          <div id="wargaSaldoDisplay" class="font-mono text-2xl font-extrabold text-white tracking-tight mt-1.5">
+            Rp 0
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3.5 pt-3 border-t gold-divider">
+            <div class="bg-black/20 rounded-xl p-2.5">
+              <div class="text-[10px] text-emerald-200/80">Pemasukan Kas</div>
+              <div id="wargaMasukDisplay" class="font-mono text-xs font-bold text-emerald-300 mt-0.5">Rp 0</div>
+            </div>
+            <div class="bg-black/20 rounded-xl p-2.5">
+              <div class="text-[10px] text-emerald-200/80">Pengeluaran Kas</div>
+              <div id="wargaKeluarDisplay" class="font-mono text-xs font-bold text-rose-300 mt-0.5">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layanan Mandiri Warga (3 Tombol Cepat) -->
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-500"></i>
+            Layanan Mandiri Warga
+          </h2>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button onclick="openWargaModal('modalIuranWarga')" class="bg-white dark:bg-slate-800/90 hover:border-gold-500 border border-slate-200/90 dark:border-slate-700 rounded-2xl p-3 text-center shadow-sm transition group">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-200 dark:border-gold-500/30 flex items-center justify-center text-emerald-700 dark:text-gold-400 mb-2 group-hover:scale-105 transition">
+                <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+              </div>
+              <div class="text-[11px] font-bold text-slate-800 dark:text-slate-100 leading-tight">Konfirmasi Iuran</div>
+              <div class="text-[9px] text-slate-400 mt-0.5">Kirim Bukti Bayar</div>
+            </button>
+
+            <button onclick="openWargaModal('modalSuratWarga')" class="bg-white dark:bg-slate-800/90 hover:border-gold-500 border border-slate-200/90 dark:border-slate-700 rounded-2xl p-3 text-center shadow-sm transition group">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-amber-50 dark:bg-emerald-950/90 border border-amber-200 dark:border-gold-500/30 flex items-center justify-center text-amber-700 dark:text-gold-400 mb-2 group-hover:scale-105 transition">
+                <i data-lucide="file-signature" class="w-5 h-5"></i>
+              </div>
+              <div class="text-[11px] font-bold text-slate-800 dark:text-slate-100 leading-tight">Surat Pengantar</div>
+              <div class="text-[9px] text-slate-400 mt-0.5">Ajukan Online</div>
+            </button>
+
+            <button onclick="openWargaModal('modalAduanWarga')" class="bg-white dark:bg-slate-800/90 hover:border-gold-500 border border-slate-200/90 dark:border-slate-700 rounded-2xl p-3 text-center shadow-sm transition group">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-rose-50 dark:bg-emerald-950/90 border border-rose-200 dark:border-gold-500/30 flex items-center justify-center text-rose-600 dark:text-gold-400 mb-2 group-hover:scale-105 transition">
+                <i data-lucide="message-square-warning" class="w-5 h-5"></i>
+              </div>
+              <div class="text-[11px] font-bold text-slate-800 dark:text-slate-100 leading-tight">Lapor / Aspirasi</div>
+              <div class="text-[9px] text-slate-400 mt-0.5">Info ke Pengurus</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Papan Pengumuman Warga -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 dark:text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="megaphone" class="w-4 h-4 text-gold-500"></i>
+              Papan Informasi & Agenda RT
+            </h3>
+            <span class="text-[10px] font-mono text-slate-400">Terbaru</span>
+          </div>
+          <div id="wargaListKegiatan" class="space-y-2.5 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB WARGA 2: CEK STATUS IURAN PER BLOK -->
+      <section id="wargaTabIuran" class="warga-panel hidden space-y-3.5">
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-gold-500/35 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-extrabold text-emerald-900 dark:text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="search-check" class="w-4 h-4 text-gold-500"></i>
+              Cek Status Iuran Warga
+            </h2>
+            <span id="wargaLunasCount" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-gold-300 font-bold">0 Lunas</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Cari berdasarkan nama kepala keluarga atau nomor blok rumah.</p>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchWargaInput" placeholder="Ketik nama atau blok (misal: B2)..." class="w-full pl-9 pr-3 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-gold-500">
+          </div>
+        </div>
+
+        <div id="wargaListStatusIuran" class="space-y-2"></div>
+      </section>
+
+      <!-- TAB WARGA 3: MUTASI KAS TRANSPARAN -->
+      <section id="wargaTabKas" class="warga-panel hidden space-y-3">
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold text-emerald-900 dark:text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="receipt" class="w-4 h-4 text-gold-500"></i>
+              Buku Kas Digital RT 04
+            </h2>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Audit Publik</span>
+          </div>
+          <div id="wargaListKas" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB WARGA 4: STRUKTUR PENGURUS & KONTAK -->
+      <section id="wargaTabPengurus" class="warga-panel hidden space-y-3">
+        <div class="luxury-emerald-card rounded-2xl p-4 text-white">
+          <h2 class="text-sm font-extrabold text-gold-300 flex items-center gap-1.5">
+            <i data-lucide="users-round" class="w-4 h-4 text-gold-400"></i>
+            Struktur Kepengurusan RT 04 / RW 013
+          </h2>
+          <p class="text-[11px] text-emerald-100/80 mt-0.5">Periode Bakti Graha Harapan Regency • Babelan Kota</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-3.5 border border-gold-500/40 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-900 text-gold-300 font-extrabold text-xs flex items-center justify-center border border-gold-500/50">RT</div>
+              <div>
+                <span class="text-[10px] font-mono uppercase text-gold-600 dark:text-gold-400 font-bold">Ketua RT 04</span>
+                <div class="text-xs font-extrabold text-slate-800 dark:text-white">Bpk. Akhmad Prasetyotomo</div>
+                <div class="text-[10px] text-slate-400">Koordinasi Umum & Kebijakan Lingkungan</div>
+              </div>
+            </div>
+            <button onclick="openWargaModal('modalAduanWarga')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-gold-300 border border-emerald-200 dark:border-gold-500/30 text-[10px] font-bold">
+              Pesan
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center">SEK</div>
+              <div>
+                <span class="text-[10px] font-mono uppercase text-emerald-700 dark:text-emerald-400 font-bold">Sekretaris RT</span>
+                <div class="text-xs font-extrabold text-slate-800 dark:text-white">Sekretariat RT 04</div>
+                <div class="text-[10px] text-slate-400">Surat Pengantar, Kependudukan & Arsip</div>
+              </div>
+            </div>
+            <button onclick="openWargaModal('modalSuratWarga')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
+              Surat
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-700 text-gold-300 font-extrabold text-xs flex items-center justify-center">BEN</div>
+              <div>
+                <span class="text-[10px] font-mono uppercase text-amber-700 dark:text-gold-400 font-bold">Bendahara RT</span>
+                <div class="text-xs font-extrabold text-slate-800 dark:text-white">Bendahara RT 04</div>
+                <div class="text-[10px] text-slate-400">Iuran Bulanan, Kas Sosial & Pembukuan</div>
+              </div>
+            </div>
+            <button onclick="openWargaModal('modalIuranWarga')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
+              Iuran
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-slate-700 text-white font-extrabold text-xs flex items-center justify-center">KOR</div>
+              <div>
+                <span class="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 font-bold">Pengurus & Seksi Lapangan</span>
+                <div class="text-xs font-extrabold text-slate-800 dark:text-white">Tim Keamanan, Kebersihan & Pemuda</div>
+                <div class="text-[10px] text-slate-400">Ronda, Kerja Bakti & Sarana Prasarana</div>
+              </div>
+            </div>
+            <button onclick="openWargaModal('modalAduanWarga')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
+              Lapor
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BAGIAN B: EKOSISTEM COMMAND CENTER PARA ADMIN (ROLE-BASED WORKSPACE)  -->
+    <!-- ===================================================================== -->
+    <div id="adminEcosystem" class="hidden space-y-4">
+
+      <!-- TAB ADMIN 1: COMMAND CENTER & ANTREAN VERIFIKASI WARGA -->
+      <section id="adminTabCenter" class="admin-panel space-y-4">
+        <!-- Executive Metric Card -->
+        <div class="luxury-obsidian-card rounded-2xl p-4 text-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-mono uppercase tracking-widest text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-3.5 h-3.5 text-gold-400"></i>
+              Command Center RT 04
+            </span>
+            <span id="adminRolePill" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gold-500 text-emerald-950">ADMIN</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-2">
+            <div class="bg-white/5 border border-gold-500/25 rounded-xl p-2.5 text-center">
+              <div id="statPendingIuran" class="font-mono text-lg font-extrabold text-gold-300">0</div>
+              <div class="text-[10px] text-emerald-100/80">Konfirmasi Iuran</div>
+            </div>
+            <div class="bg-white/5 border border-gold-500/25 rounded-xl p-2.5 text-center">
+              <div id="statPendingSurat" class="font-mono text-lg font-extrabold text-emerald-300">0</div>
+              <div class="text-[10px] text-emerald-100/80">Antrean Surat</div>
+            </div>
+            <div class="bg-white/5 border border-gold-500/25 rounded-xl p-2.5 text-center">
+              <div id="statPendingAduan" class="font-mono text-lg font-extrabold text-rose-300">0</div>
+              <div class="text-[10px] text-emerald-100/80">Laporan Warga</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Antrean 1: Verifikasi Konfirmasi Iuran dari Warga (Ketua RT & Bendahara) -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 dark:text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="badge-dollar-sign" class="w-4 h-4 text-gold-500"></i>
+              Verifikasi Transfer Iuran Warga
+            </h3>
+            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Ketua & Bendahara</span>
+          </div>
+          <div id="adminQueueIuran" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Antrean 2: Permohonan Surat Pengantar Warga (Ketua RT & Sekretaris) -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 dark:text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="file-check-2" class="w-4 h-4 text-gold-500"></i>
+              Permohonan Surat Pengantar
+            </h3>
+            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Ketua & Sekretaris</span>
+          </div>
+          <div id="adminQueueSurat" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Antrean 3: Aduan & Laporan Lapangan Warga (Semua Pengurus) -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 dark:text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="siren" class="w-4 h-4 text-gold-500"></i>
+              Tindak Lanjut Laporan Warga
+            </h3>
+            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Semua Pengurus</span>
+          </div>
+          <div id="adminQueueAduan" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB ADMIN 2: KELOLA KEUANGAN & KAS (KETUA RT & BENDAHARA) -->
+      <section id="adminTabKas" class="admin-panel hidden space-y-3.5">
+        <!-- Ringkasan Saldo + Tombol Copy Laporan WA -->
+        <div class="luxury-emerald-card rounded-2xl p-4 text-white">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-gold-300 font-semibold">Saldo Kas Aktif</span>
+            <button id="btnCopyLaporanWA" class="px-2.5 py-1 rounded-lg luxury-gold-btn text-[10px] flex items-center gap-1">
+              <i data-lucide="share-2" class="w-3 h-3"></i>
+              Salin Laporan WA
+            </button>
+          </div>
+          <div id="adminSaldoDisplay" class="font-mono text-2xl font-extrabold mt-1">Rp 0</div>
+        </div>
+
+        <!-- Form Input Kas (Terkunci jika bukan Ketua RT / Bendahara) -->
+        <div id="adminFormKasBox" class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-gold-500/40 shadow-sm">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 dark:text-gold-300 mb-3 flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-gold-500"></i>
+            Catat Mutasi Kas Baru
+          </h3>
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Jenis Transaksi</label>
+                <select id="kasJenis" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="masuk">Pemasukan (+)</option>
+                  <option value="keluar">Pengeluaran (-)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nominal (Rp)</label>
+                <input type="number" id="kasNominal" placeholder="50000" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Keterangan</label>
+              <input type="text" id="kasKet" placeholder="Contoh: Iuran Blok C3 / Bayar Sampah" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            </div>
+            <button id="btnSimpanKas" class="w-full py-2.5 rounded-xl luxury-gold-btn text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              Simpan ke Buku Kas
+            </button>
+          </div>
+        </div>
+
+        <div id="adminLockKas" class="hidden bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-700 rounded-xl p-3 text-xs text-rose-800 dark:text-rose-200 flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+          <span>Akses input/hapus kas dibatasi khusus untuk <strong>Ketua RT</strong> dan <strong>Bendahara</strong>.</span>
+        </div>
+
+        <!-- Daftar Mutasi Kas Admin -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Riwayat Mutasi Kas</h3>
+          <div id="adminListKas" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB ADMIN 3: DATABASE WARGA & STATUS IURAN (KETUA RT & SEKRETARIS) -->
+      <section id="adminTabWarga" class="admin-panel hidden space-y-3.5">
+        <div id="adminFormWargaBox" class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-gold-500/40 shadow-sm">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 dark:text-gold-300 mb-3 flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-4 h-4 text-gold-500"></i>
+            Tambah Data Kepala Keluarga
+          </h3>
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Kepala Keluarga</label>
+              <input type="text" id="wargaNama" placeholder="Nama lengkap..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Blok & No. Rumah</label>
+                <input type="text" id="wargaBlok" placeholder="Blok A1 No. 05" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status Iuran Bulan Ini</label>
+                <select id="wargaIuranStatus" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="Lunas">Lunas</option>
+                  <option value="Belum">Belum Lunas</option>
+                </select>
+              </div>
+            </div>
+            <button id="btnSimpanWarga" class="w-full py-2.5 rounded-xl luxury-gold-btn text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+              Simpan Data Warga
+            </button>
+          </div>
+        </div>
+
+        <div id="adminLockWarga" class="hidden bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-700 rounded-xl p-3 text-xs text-rose-800 dark:text-rose-200 flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+          <span>Perubahan database warga dibatasi khusus untuk <strong>Ketua RT</strong> dan <strong>Sekretaris</strong>.</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Direktori Warga (Klik Status untuk Toggle Lunas)</h3>
+            <span id="adminTotalWarga" class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-900 text-gold-300">0 KK</span>
+          </div>
+          <div id="adminListWarga" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB ADMIN 4: PUBLIKASI INFO, LOG AUDIT & OTORITAS SANDI -->
+      <section id="adminTabOtoritas" class="admin-panel hidden space-y-3.5">
+        <!-- Terbitkan Pengumuman (Semua Pengurus) -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-gold-500/40 shadow-sm">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 dark:text-gold-300 mb-3 flex items-center gap-1.5">
+            <i data-lucide="megaphone" class="w-4 h-4 text-gold-500"></i>
+            Terbitkan Pengumuman ke Warga
+          </h3>
+          <div class="space-y-2.5">
+            <input type="text" id="kegiatanJudul" placeholder="Judul pengumuman / agenda..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <input type="text" id="kegiatanDetail" placeholder="Detail waktu, tempat, dan keterangan..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <button id="btnSimpanKegiatan" class="w-full py-2.5 rounded-xl luxury-gold-btn text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              Tayangkan di Papan Warga
+            </button>
+          </div>
+        </div>
+
+        <!-- Kelola Kata Sandi Jabatan (Eksklusif Ketua RT) -->
+        <div id="adminManagePasswordsBox" class="hidden luxury-obsidian-card rounded-2xl p-4 text-white">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="key-round" class="w-4 h-4 text-gold-400"></i>
+              Pengaturan Kata Sandi Jabatan
+            </h3>
+            <span class="text-[9px] font-mono px-2 py-0.5 rounded bg-gold-500 text-emerald-950 font-bold">KETUA RT ONLY</span>
+          </div>
+          <p class="text-[11px] text-emerald-100/80 mb-3">Setiap jabatan memiliki kata sandi terpisah yang tersimpan di database.</p>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-3">
+            <div>
+              <label class="block text-[10px] text-gold-300 mb-1">Ketua RT</label>
+              <input type="text" id="setPassKetua" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-emerald-950 text-white border border-gold-500/40">
+            </div>
+            <div>
+              <label class="block text-[10px] text-gold-300 mb-1">Bendahara</label>
+              <input type="text" id="setPassBendahara" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-emerald-950 text-white border border-gold-500/40">
+            </div>
+            <div>
+              <label class="block text-[10px] text-gold-300 mb-1">Sekretaris</label>
+              <input type="text" id="setPassSekretaris" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-emerald-950 text-white border border-gold-500/40">
+            </div>
+            <div>
+              <label class="block text-[10px] text-gold-300 mb-1">Pengurus RT</label>
+              <input type="text" id="setPassPengurus" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-emerald-950 text-white border border-gold-500/40">
+            </div>
+          </div>
+          <button id="btnUpdateSandi" class="w-full py-2.5 rounded-xl luxury-gold-btn text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            Perbarui Semua Kata Sandi
+          </button>
+        </div>
+
+        <!-- Audit Trail Aktivitas Pengurus -->
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center justify-between">
+            <span>Audit Log Aktivitas Pengurus</span>
+            <i data-lucide="history" class="w-3.5 h-3.5 text-gold-500"></i>
+          </h3>
+          <div id="adminLogList" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAV 1: KHUSUS WARGA ==================== -->
+  <nav id="app-nav-warga" class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3 grid grid-cols-4 gap-1 shrink-0 z-20">
+    <button data-warga-tab="wargaTabBeranda" class="warga-nav-btn active flex flex-col items-center justify-center py-1 rounded-xl text-emerald-800 dark:text-gold-400 font-bold">
+      <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Beranda</span>
+    </button>
+    <button data-warga-tab="wargaTabIuran" class="warga-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium">
+      <i data-lucide="search-check" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Cek Iuran</span>
+    </button>
+    <button data-warga-tab="wargaTabKas" class="warga-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium">
+      <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Kas RT</span>
+    </button>
+    <button data-warga-tab="wargaTabPengurus" class="warga-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium">
+      <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Pengurus</span>
+    </button>
+  </nav>
+
+  <!-- ==================== BOTTOM NAV 2: KHUSUS ADMIN COMMAND CENTER ==================== -->
+  <nav id="app-nav-admin" class="hidden bg-emerald-950 text-emerald-200/70 border-t border-gold-500/40 px-3 grid grid-cols-4 gap-1 shrink-0 z-20">
+    <button data-admin-tab="adminTabCenter" class="admin-nav-btn active flex flex-col items-center justify-center py-1 rounded-xl text-gold-300 font-extrabold">
+      <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Antrean</span>
+    </button>
+    <button data-admin-tab="adminTabKas" class="admin-nav-btn flex flex-col items-center justify-center py-1 rounded-xl font-medium">
+      <i data-lucide="coins" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Kelola Kas</span>
+    </button>
+    <button data-admin-tab="adminTabWarga" class="admin-nav-btn flex flex-col items-center justify-center py-1 rounded-xl font-medium">
+      <i data-lucide="database" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Data Warga</span>
+    </button>
+    <button data-admin-tab="adminTabOtoritas" class="admin-nav-btn flex flex-col items-center justify-center py-1 rounded-xl font-medium">
+      <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Otoritas</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: LOGIN PENGURUS MULTI-ROLE ==================== -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[420px] luxury-obsidian-card rounded-3xl p-5 text-white relative">
+      <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-emerald-100">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-950 border border-gold-500/60 flex items-center justify-center">
+          <i data-lucide="crown" class="w-5 h-5 text-gold-400"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-extrabold text-white">Akses Pengurus RT 04</h2>
+          <p class="text-[11px] text-emerald-100/80">Masuk ke Command Center sesuai jabatan</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-gold-300 mb-1">Pilih Jabatan</label>
+          <select id="roleSelect" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-bold bg-emerald-950 text-white border border-gold-500/50 focus:outline-none">
+            <option value="ketua">👑 Ketua RT (Akses Penuh)</option>
+            <option value="bendahara">💰 Bendahara (Keuangan & Verifikasi Iuran)</option>
+            <option value="sekretaris">📋 Sekretaris (Data Warga & Surat)</option>
+            <option value="pengurus">🛡️ Pengurus RT (Info & Tindak Lanjut Laporan)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-gold-300 mb-1">Kata Sandi Jabatan</label>
+          <div class="relative">
+            <input type="password" id="passwordInput" placeholder="Masukkan kata sandi..." class="w-full px-3.5 py-2.5 pr-10 rounded-xl text-sm font-mono bg-emerald-950 text-white border border-gold-500/50 focus:outline-none">
+            <button type="button" id="btnTogglePass" class="absolute right-3 top-1/2 -translate-y-1/2 text-gold-300/80">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="loginError" class="hidden text-xs text-rose-300 bg-rose-950/70 border border-rose-500/40 rounded-xl px-3 py-2"></p>
+
+        <button id="btnSubmitLogin" class="w-full py-3 rounded-xl luxury-gold-btn text-sm flex items-center justify-center gap-2">
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+          Buka Command Center
+        </button>
+
+        <p class="text-[10px] text-center text-emerald-200/70 pt-1">
+          Sandi default: <code class="text-gold-300">ketua04</code> • <code class="text-gold-300">bendahara04</code> • <code class="text-gold-300">sekretaris04</code> • <code class="text-gold-300">pengurus04</code>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: WARGA KONFIRMASI IURAN ==================== -->
+  <div id="modalIuranWarga" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[420px] bg-white dark:bg-slate-900 border border-gold-500/50 rounded-3xl p-5 shadow-2xl relative">
+      <button onclick="closeModal('modalIuranWarga')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <h3 class="text-base font-extrabold text-emerald-900 dark:text-gold-300 flex items-center gap-2 mb-1">
+        <i data-lucide="wallet-cards" class="w-5 h-5 text-gold-500"></i>
+        Konfirmasi Transfer Iuran
+      </h3>
+      <p class="text-[11px] text-slate-500 mb-3">Laporan akan diverifikasi oleh Bendahara / Ketua RT.</p>
+      <div class="space-y-2.5">
+        <input type="text" id="reqIuranNama" placeholder="Nama Kepala Keluarga..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="reqIuranBlok" placeholder="Blok / No. Rumah" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <input type="number" id="reqIuranNominal" value="50000" placeholder="Nominal (Rp)" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        </div>
+        <input type="text" id="reqIuranKet" placeholder="Catatan (misal: Iuran Kas & Kebersihan Des 2026)" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <button id="btnKirimIuranWarga" class="w-full py-2.5 rounded-xl luxury-gold-btn text-xs">Kirim Konfirmasi ke Bendahara</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: WARGA AJUKAN SURAT PENGANTAR ==================== -->
+  <div id="modalSuratWarga" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[420px] bg-white dark:bg-slate-900 border border-gold-500/50 rounded-3xl p-5 shadow-2xl relative">
+      <button onclick="closeModal('modalSuratWarga')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <h3 class="text-base font-extrabold text-emerald-900 dark:text-gold-300 flex items-center gap-2 mb-1">
+        <i data-lucide="file-signature" class="w-5 h-5 text-gold-500"></i>
+        Pengajuan Surat Pengantar RT
+      </h3>
+      <p class="text-[11px] text-slate-500 mb-3">Permohonan diteruskan langsung ke Sekretaris & Ketua RT.</p>
+      <div class="space-y-2.5">
+        <input type="text" id="reqSuratNama" placeholder="Nama Pemohon..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <input type="text" id="reqSuratBlok" placeholder="Blok / No. Rumah" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <select id="reqSuratJenis" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <option value="Pengantar KTP / KK">Pengantar Pembuatan/Perubahan KTP / KK</option>
+          <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+          <option value="Pengantar SKCK / Nikah">Pengantar SKCK / Administrasi Nikah</option>
+          <option value="Izin Keramaian / Renovasi">Izin Acara / Renovasi Rumah</option>
+        </select>
+        <button id="btnKirimSuratWarga" class="w-full py-2.5 rounded-xl luxury-gold-btn text-xs">Ajukan ke Sekretaris RT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: WARGA LAPOR / ASPIRASI ==================== -->
+  <div id="modalAduanWarga" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[420px] bg-white dark:bg-slate-900 border border-gold-500/50 rounded-3xl p-5 shadow-2xl relative">
+      <button onclick="closeModal('modalAduanWarga')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <h3 class="text-base font-extrabold text-emerald-900 dark:text-gold-300 flex items-center gap-2 mb-1">
+        <i data-lucide="message-square-warning" class="w-5 h-5 text-gold-500"></i>
+        Lapor Lingkungan / Aspirasi Warga
+      </h3>
+      <p class="text-[11px] text-slate-500 mb-3">Sampaikan info lampu jalan, keamanan, kebersihan, atau usulan.</p>
+      <div class="space-y-2.5">
+        <input type="text" id="reqAduanNama" placeholder="Nama & Blok Rumah (opsional)" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <input type="text" id="reqAduanIsi" placeholder="Tuliskan laporan atau usulan Anda..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <button id="btnKirimAduanWarga" class="w-full py-2.5 rounded-xl luxury-gold-btn text-xs">Kirim ke Pengurus RT</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== APPLICATION LOGIC ==================== -->
+<script>
+  // 1. KONFIGURASI FIREBASE PROJECT ANDA
+  const firebaseConfig = {
+    apiKey: "ISI_API_KEY_ANDA",
+    authDomain: "aplikasi-rt-04.firebaseapp.com",
+    databaseURL: "https://aplikasi-rt-04-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "aplikasi-rt-04",
+    storageBucket: "aplikasi-rt-04.appspot.com",
+    messagingSenderId: "ISI_SENDER_ID",
+    appId: "ISI_APP_ID"
+  };
+
+  const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("ISI_");
+  let db = null;
+
+  if (isFirebaseConfigured) {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    document.getElementById("dbStatusBadge").textContent = "Firebase Live";
+  } else {
+    document.getElementById("dbStatusBadge").textContent = "Local Preview";
+  }
+
+  // 2. MATRIKS HAK AKSES PER JABATAN
+  const ROLE_PERMISSIONS = {
+    ketua: {
+      label: "Ketua RT",
+      scope: "FULL ACCESS",
+      canEditKas: true,
+      canEditWarga: true,
+      canHandleAduan: true,
+      canManagePassword: true
+    },
+    bendahara: {
+      label: "Bendahara",
+      scope: "KEUANGAN",
+      canEditKas: true,
+      canEditWarga: false,
+      canHandleAduan: true,
+      canManagePassword: false
+    },
+    sekretaris: {
+      label: "Sekretaris",
+      scope: "ADMINISTRASI",
+      canEditKas: false,
+      canEditWarga: true,
+      canHandleAduan: true,
+      canManagePassword: false
+    },
+    pengurus: {
+      label: "Pengurus RT",
+      scope: "LAPANGAN",
+      canEditKas: false,
+      canEditWarga: false,
+      canHandleAduan: true,
+      canManagePassword: false
+    }
+  };
+
+  const DEFAULT_PASSWORDS = {
+    ketua: "ketua04",
+    bendahara: "bendahara04",
+    sekretaris: "sekretaris04",
+    pengurus: "pengurus04"
+  };
+
+  let isPreviewingWarga = false;
+
+  // Seed data awal agar tampilan langsung hidup saat pertama dibuka
+  function seedInitialLocalData() {
+    if (db) return;
+    if (!localStorage.getItem("rt04_seeded_v2")) {
+      localStorage.setItem("rt04_kas_rt", JSON.stringify([
+        { id: "k1", jenis: "masuk", nominal: 3500000, keterangan: "Saldo Awal Kas RT 04", oleh: "Bendahara", waktu: "01 Des 2026" },
+        { id: "k2", jenis: "keluar", nominal: 450000, keterangan: "Perbaikan Lampu PJU & Pos Kamling", oleh: "Bendahara", waktu: "01 Des 2026" }
+      ]));
+      localStorage.setItem("rt04_data_warga", JSON.stringify([
+        { id: "w1", nama: "Bpk. Akhmad Prasetyotomo", blok: "Blok A1 No. 01", iuran: "Lunas" },
+        { id: "w2", nama: "Bpk. Hendra Wijaya", blok: "Blok A1 No. 02", iuran: "Lunas" },
+        { id: "w3", nama: "Bpk. Dimas Saputra", blok: "Blok B2 No. 08", iuran: "Belum" }
+      ]));
+      localStorage.setItem("rt04_kegiatan_rt", JSON.stringify([
+        { id: "g1", judul: "Kerja Bakti & Fogging Lingkungan", detail: "Minggu pagi pukul 07.00 WIB berkumpul di Pos Sekretariat RT 04.", oleh: "Ketua RT", waktu: "01 Des 2026" }
+      ]));
+      localStorage.setItem("rt04_seeded_v2", "true");
+    }
+  }
+  seedInitialLocalData();
+
+  // Storage Adapter (Firebase / LocalStorage)
+  const Store = {
+    async getAuthPasswords() {
+      if (db) {
+        const snap = await db.ref("config/admin_auth").once("value");
+        if (!snap.exists()) {
+          await db.ref("config/admin_auth").set(DEFAULT_PASSWORDS);
+          return DEFAULT_PASSWORDS;
+        }
+        return snap.val();
+      }
+      const local = localStorage.getItem("rt04_admin_auth");
+      if (!local) {
+        localStorage.setItem("rt04_admin_auth", JSON.stringify(DEFAULT_PASSWORDS));
+        return DEFAULT_PASSWORDS;
+      }
+      return JSON.parse(local);
+    },
+    async saveAuthPasswords(obj) {
+      if (db) await db.ref("config/admin_auth").set(obj);
+      else localStorage.setItem("rt04_admin_auth", JSON.stringify(obj));
+    },
+    async pushData(path, payload) {
+      if (db) await db.ref(path).push(payload);
+      else {
+        const list = JSON.parse(localStorage.getItem("rt04_" + path) || "[]");
+        list.push({ id: Date.now().toString(), ...payload });
+        localStorage.setItem("rt04_" + path, JSON.stringify(list));
+        renderAllLocal();
+      }
+    },
+    async updateField(path, key, patch) {
+      if (db) await db.ref(`${path}/${key}`).update(patch);
+      else {
+        const list = JSON.parse(localStorage.getItem("rt04_" + path) || "[]");
+        const updated = list.map(item => item.id === key ? { ...item, ...patch } : item);
+        localStorage.setItem("rt04_" + path, JSON.stringify(updated));
+        renderAllLocal();
+      }
+    },
+    async removeData(path, key) {
+      if (db) await db.ref(`${path}/${key}`).remove();
+      else {
+        const list = JSON.parse(localStorage.getItem("rt04_" + path) || "[]");
+        localStorage.setItem("rt04_" + path, JSON.stringify(list.filter(i => i.id !== key)));
+        renderAllLocal();
+      }
+    }
+  };
+
+  function formatRupiah(n) {
+    return "Rp " + Number(n || 0).toLocaleString("id-ID");
+  }
+
+  async function catatLog(roleLabel, pesan) {
+    const waktu = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    await Store.pushData("logs_admin", { role: roleLabel, pesan, waktu });
+  }
+
+  // 3. SWITCHER EKOSISTEM: WARGA VS ADMIN COMMAND CENTER
+  function syncInterfaceMode() {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    const perm = roleKey ? ROLE_PERMISSIONS[roleKey] : null;
+
+    const header = document.getElementById("app-header");
+    const headerTitle = document.getElementById("headerTitle");
+    const headerSub = document.getElementById("headerSubtitle");
+    const btnLogin = document.getElementById("btnOpenLogin");
+    const btnLogout = document.getElementById("btnLogout");
+    const commandStrip = document.getElementById("adminCommandStrip");
+
+    const wargaEco = document.getElementById("wargaEcosystem");
+    const adminEco = document.getElementById("adminEcosystem");
+    const navWarga = document.getElementById("app-nav-warga");
+    const navAdmin = document.getElementById("app-nav-admin");
+
+    if (perm) {
+      // Sesi Pengurus Aktif
+      btnLogin.classList.add("hidden");
+      btnLogout.classList.remove("hidden");
+      commandStrip.classList.remove("hidden");
+      document.getElementById("activeRoleLabel").textContent = perm.label;
+      document.getElementById("activeRoleScope").textContent = perm.scope;
+      document.getElementById("adminRolePill").textContent = perm.label.toUpperCase();
+
+      if (isPreviewingWarga) {
+        // Admin sedang pratinjau tampilan warga
+        header.className = "header-warga px-4 pb-3.5 text-white shrink-0 z-20 transition-all duration-300";
+        headerTitle.textContent = "PORTAL WARGA RT 04";
+        headerSub.textContent = `Pratinjau Warga (Login: ${perm.label})`;
+        document.getElementById("toggleViewLabel").textContent = "Kembali ke Admin";
+        wargaEco.classList.remove("hidden");
+        adminEco.classList.add("hidden");
+        navWarga.classList.remove("hidden");
+        navAdmin.classList.add("hidden");
+      } else {
+        // Admin Command Center Penuh
+        header.className = "header-admin px-4 pb-3.5 text-white shrink-0 z-20 transition-all duration-300";
+        headerTitle.textContent = "COMMAND CENTER RT 04";
+        headerSub.textContent = `Panel Kerja ${perm.label} • RW 013`;
+        document.getElementById("toggleViewLabel").textContent = "Lihat Tampilan Warga";
+        wargaEco.classList.add("hidden");
+        adminEco.classList.remove("hidden");
+        navWarga.classList.add("hidden");
+        navAdmin.classList.remove("hidden");
+      }
+
+      // Role Guards di dalam Admin Command Center
+      document.getElementById("adminFormKasBox").classList.toggle("hidden", !perm.canEditKas);
+      document.getElementById("adminLockKas").classList.toggle("hidden", perm.canEditKas);
+
+      document.getElementById("adminFormWargaBox").classList.toggle("hidden", !perm.canEditWarga);
+      document.getElementById("adminLockWarga").classList.toggle("hidden", perm.canEditWarga);
+
+      document.getElementById("adminManagePasswordsBox").classList.toggle("hidden", !perm.canManagePassword);
+      if (perm.canManagePassword) {
+        Store.getAuthPasswords().then(p => {
+          document.getElementById("setPassKetua").value = p.ketua || "";
+          document.getElementById("setPassBendahara").value = p.bendahara || "";
+          document.getElementById("setPassSekretaris").value = p.sekretaris || "";
+          document.getElementById("setPassPengurus").value = p.pengurus || "";
+        });
+      }
+    } else {
+      // Mode Warga Publik
+      isPreviewingWarga = false;
+      header.className = "header-warga px-4 pb-3.5 text-white shrink-0 z-20 transition-all duration-300";
+      headerTitle.textContent = "PORTAL WARGA RT 04";
+      headerSub.textContent = "Graha Harapan Regency • Layanan & Transparansi";
+      btnLogin.classList.remove("hidden");
+      btnLogout.classList.add("hidden");
+      commandStrip.classList.add("hidden");
+
+      wargaEco.classList.remove("hidden");
+      adminEco.classList.add("hidden");
+      navWarga.classList.remove("hidden");
+      navAdmin.classList.add("hidden");
+    }
+
+    lucide.createIcons();
+  }
+
+  // 4. RENDER DATA KE KEDUA EKOSISTEM (WARGA & ADMIN)
+  let cachedKas = [];
+  let cachedWarga = [];
+
+  function renderKas(entries) {
+    cachedKas = entries;
+    let masuk = 0, keluar = 0;
+    entries.forEach(e => e.jenis === "keluar" ? keluar += Number(e.nominal || 0) : masuk += Number(e.nominal || 0));
+    const saldo = masuk - keluar;
+
+    // Update Saldo di Warga & Admin
+    document.getElementById("wargaSaldoDisplay").textContent = formatRupiah(saldo);
+    document.getElementById("wargaMasukDisplay").textContent = formatRupiah(masuk);
+    document.getElementById("wargaKeluarDisplay").textContent = formatRupiah(keluar);
+    document.getElementById("adminSaldoDisplay").textContent = formatRupiah(saldo);
+
+    // List Kas Warga (Baca Saja)
+    const wargaKasEl = document.getElementById("wargaListKas");
+    wargaKasEl.innerHTML = entries.length ? entries.slice().reverse().map(i => `
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/70">
+        <div>
+          <div class="font-bold text-slate-800 dark:text-slate-100">${i.keterangan}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${i.waktu || ""}</div>
+        </div>
+        <span class="font-mono font-bold text-xs ${i.jenis === "keluar" ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}">
+          ${i.jenis === "keluar" ? "-" : "+"}${formatRupiah(i.nominal)}
+        </span>
+      </div>
+    `).join("") : `<p class="text-slate-400 text-xs">Belum ada mutasi kas.</p>`;
+
+    // List Kas Admin (Dengan Tombol Hapus jika Ketua RT / Bendahara)
+    const roleKey = sessionStorage.getItem("rt04_role");
+    const canEdit = Boolean(ROLE_PERMISSIONS[roleKey]?.canEditKas);
+    const adminKasEl = document.getElementById("adminListKas");
+    adminKasEl.innerHTML = entries.length ? entries.slice().reverse().map(i => `
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/70">
+        <div class="pr-2">
+          <div class="font-bold text-slate-800 dark:text-slate-100">${i.keterangan}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Oleh ${i.oleh || "Admin"} • ${i.waktu || ""}</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="font-mono font-bold text-xs ${i.jenis === "keluar" ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}">
+            ${i.jenis === "keluar" ? "-" : "+"}${formatRupiah(i.nominal)}
+          </span>
+          ${canEdit ? `<button onclick="hapusKas('${i._key}')" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+        </div>
+      </div>
+    `).join("") : `<p class="text-slate-400 text-xs">Belum ada mutasi kas.</p>`;
+    lucide.createIcons();
+  }
+
+  function renderWarga(entries) {
+    cachedWarga = entries;
+    const lunasCount = entries.filter(w => w.iuran === "Lunas").length;
+    document.getElementById("wargaLunasCount").textContent = `${lunasCount}/${entries.length} Lunas`;
+    document.getElementById("adminTotalWarga").textContent = `${entries.length} KK`;
+
+    // Render Filter Warga (Public View)
+    filterWargaPublic(document.getElementById("searchWargaInput").value);
+
+    // Render Direktori Warga Admin (Dengan Toggle Lunas & Hapus jika Ketua RT / Sekretaris)
+    const roleKey = sessionStorage.getItem("rt04_role");
+    const canEdit = Boolean(ROLE_PERMISSIONS[roleKey]?.canEditWarga);
+    const adminWargaEl = document.getElementById("adminListWarga");
+    adminWargaEl.innerHTML = entries.length ? entries.slice().reverse().map(w => {
+      const isLunas = w.iuran === "Lunas";
+      return `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/70">
+          <div>
+            <div class="font-bold text-slate-800 dark:text-slate-100">${w.nama}</div>
+            <div class="text-[11px] font-mono text-emerald-700 dark:text-gold-300 mt-0.5">${w.blok}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button ${canEdit ? `onclick="toggleIuranWarga('${w._key}', '${isLunas ? "Belum" : "Lunas"}')"` : "disabled"}
+              class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${isLunas ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"}">
+              ${isLunas ? "✓ Lunas" : "Belum"}
+            </button>
+            ${canEdit ? `<button onclick="hapusWarga('${w._key}')" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("") : `<p class="text-slate-400 text-xs">Belum ada data warga.</p>`;
+    lucide.createIcons();
+  }
+
+  function filterWargaPublic(keyword = "") {
+    const q = keyword.toLowerCase().trim();
+    const filtered = cachedWarga.filter(w =>
+      (w.nama || "").toLowerCase().includes(q) || (w.blok || "").toLowerCase().includes(q)
+    );
+    const el = document.getElementById("wargaListStatusIuran");
+    el.innerHTML = filtered.length ? filtered.map(w => {
+      const isLunas = w.iuran === "Lunas";
+      return `
+        <div class="bg-white dark:bg-slate-800/90 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between shadow-sm">
+          <div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${w.nama}</div>
+            <div class="text-[11px] font-mono text-slate-500 dark:text-gold-300 mt-0.5">${w.blok}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isLunas ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"}">
+            ${isLunas ? "LUNAS" : "BELUM"}
+          </span>
+        </div>
+      `;
+    }).join("") : `<div class="text-center text-xs text-slate-400 py-4">Data warga tidak ditemukan.</div>`;
+  }
+
+  function renderKegiatan(entries) {
+    const el = document.getElementById("wargaListKegiatan");
+    el.innerHTML = entries.length ? entries.slice().reverse().map(k => `
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border-l-4 border-gold-500 border border-slate-200/70 dark:border-slate-700">
+        <div class="font-bold text-slate-800 dark:text-gold-300 text-xs">${k.judul}</div>
+        <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">${k.detail || ""}</p>
+        <div class="text-[10px] text-slate-400 mt-1.5">Info dari ${k.oleh || "Pengurus"} • ${k.waktu || ""}</div>
+      </div>
+    `).join("") : `<p class="text-slate-400 text-xs">Belum ada pengumuman terbaru.</p>`;
+  }
+
+  function renderQueues(iuranList, suratList, aduanList) {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    const perm = ROLE_PERMISSIONS[roleKey] || {};
+
+    const pendingIuran = iuranList.filter(x => x.status === "Pending");
+    const pendingSurat = suratList.filter(x => x.status === "Pending");
+    const pendingAduan = aduanList.filter(x => x.status === "Pending");
+
+    document.getElementById("statPendingIuran").textContent = pendingIuran.length;
+    document.getElementById("statPendingSurat").textContent = pendingSurat.length;
+    document.getElementById("statPendingAduan").textContent = pendingAduan.length;
+
+    // Queue Iuran
+    document.getElementById("adminQueueIuran").innerHTML = pendingIuran.length ? pendingIuran.map(item => `
+      <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-slate-900 border border-gold-500/40 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-slate-800 dark:text-white">${item.nama} <span class="font-mono text-gold-600 dark:text-gold-300">(${item.blok})</span></div>
+          <div class="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">${formatRupiah(item.nominal)} • ${item.ket || "Iuran"}</div>
+        </div>
+        ${perm.canEditKas ? `
+          <button onclick="approveIuran('${item._key}', '${item.nama}', '${item.blok}', ${item.nominal})" class="px-2.5 py-1.5 rounded-lg luxury-gold-btn text-[10px] shrink-0">
+            ✓ Terima & Masuk Kas
+          </button>
+        ` : `<span class="text-[10px] text-slate-400">Menunggu Bendahara</span>`}
+      </div>
+    `).join("") : `<p class="text-slate-400 text-xs">Tidak ada konfirmasi transfer menunggu.</p>`;
+
+    // Queue Surat
+    document.getElementById("adminQueueSurat").innerHTML = pendingSurat.length ? pendingSurat.map(item => `
+      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-slate-800 dark:text-white">${item.nama} <span class="font-mono text-emerald-700 dark:text-gold-300">(${item.blok})</span></div>
+          <div class="text-[11px] text-slate-500">${item.jenis}</div>
+        </div>
+        ${perm.canEditWarga ? `
+          <button onclick="selesaiSurat('${item._key}', '${item.nama}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[10px] font-bold shrink-0">
+            ✓ Terbitkan
+          </button>
+        ` : `<span class="text-[10px] text-slate-400">Menunggu Sekretaris</span>`}
+      </div>
+    `).join("") : `<p class="text-slate-400 text-xs">Tidak ada antrean surat pengantar.</p>`;
+
+    // Queue Aduan
+    document.getElementById("adminQueueAduan").innerHTML = pendingAduan.length ? pendingAduan.map(item => `
+      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-slate-800 dark:text-white">${item.nama || "Warga RT 04"}</div>
+          <div class="text-[11px] text-slate-600 dark:text-slate-300">${item.isi}</div>
+        </div>
+        <button onclick="selesaiAduan('${item._key}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-gold-300 text-[10px] font-bold shrink-0">
+          ✓ Selesai
+        </button>
+      </div>
+    `).join("") : `<p class="text-slate-400 text-xs">Tidak ada laporan warga terbuka.</p>`;
+  }
+
+  function renderLogs(entries) {
+    const el = document.getElementById("adminLogList");
+    el.innerHTML = entries.length ? entries.slice().reverse().slice(0, 10).map(l => `
+      <div class="flex items-start justify-between gap-2 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0">
+        <div>
+          <span class="font-bold text-emerald-800 dark:text-gold-300">[${l.role}]</span>
+          <span class="text-slate-600 dark:text-slate-300">${l.pesan}</span>
+        </div>
+        <span class="font-mono text-[10px] text-slate-400 shrink-0">${l.waktu}</span>
+      </div>
+    `).join("") : `<p class="text-slate-400 text-xs">Belum ada aktivitas tercatat.</p>`;
+  }
+
+  function renderAllLocal() {
+    const getArr = (k) => (JSON.parse(localStorage.getItem("rt04_" + k) || "[]")).map(x => ({ ...x, _key: x.id }));
+    renderKas(getArr("kas_rt"));
+    renderWarga(getArr("data_warga"));
+    renderKegiatan(getArr("kegiatan_rt"));
+    renderQueues(getArr("req_iuran"), getArr("req_surat"), getArr("req_aduan"));
+    renderLogs(getArr("logs_admin"));
+  }
+
+  // Firebase Realtime Listeners
+  if (db) {
+    let qIuran = [], qSurat = [], qAduan = [];
+    const snapToArr = (snap) => Object.entries(snap.val() || {}).map(([k, v]) => ({ _key: k, ...v }));
+
+    db.ref("kas_rt").on("value", s => renderKas(snapToArr(s)));
+    db.ref("data_warga").on("value", s => renderWarga(snapToArr(s)));
+    db.ref("kegiatan_rt").on("value", s => renderKegiatan(snapToArr(s)));
+    db.ref("logs_admin").on("value", s => renderLogs(snapToArr(s)));
+
+    db.ref("req_iuran").on("value", s => { qIuran = snapToArr(s); renderQueues(qIuran, qSurat, qAduan); });
+    db.ref("req_surat").on("value", s => { qSurat = snapToArr(s); renderQueues(qIuran, qSurat, qAduan); });
+    db.ref("req_aduan").on("value", s => { qAduan = snapToArr(s); renderQueues(qIuran, qSurat, qAduan); });
+  } else {
+    renderAllLocal();
+  }
+
+  // 5. AKSI INTERAKTIF WARGA & ADMIN
+  window.openWargaModal = (id) => document.getElementById(id).classList.remove("hidden");
+  window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+  // Warga: Konfirmasi Iuran
+  document.getElementById("btnKirimIuranWarga").addEventListener("click", async () => {
+    const nama = document.getElementById("reqIuranNama").value.trim();
+    const blok = document.getElementById("reqIuranBlok").value.trim();
+    const nominal = Number(document.getElementById("reqIuranNominal").value);
+    const ket = document.getElementById("reqIuranKet").value.trim();
+    if (!nama || !blok || !nominal) return alert("Lengkapi nama, blok, dan nominal!");
+
+    await Store.pushData("req_iuran", { nama, blok, nominal, ket, status: "Pending" });
+    closeModal("modalIuranWarga");
+    alert("Konfirmasi transfer terkirim! Menunggu verifikasi Bendahara RT.");
+  });
+
+  // Warga: Ajukan Surat Pengantar
+  document.getElementById("btnKirimSuratWarga").addEventListener("click", async () => {
+    const nama = document.getElementById("reqSuratNama").value.trim();
+    const blok = document.getElementById("reqSuratBlok").value.trim();
+    const jenis = document.getElementById("reqSuratJenis").value;
+    if (!nama || !blok) return alert("Lengkapi nama dan blok rumah!");
+
+    await Store.pushData("req_surat", { nama, blok, jenis, status: "Pending" });
+    closeModal("modalSuratWarga");
+    alert("Permohonan surat pengantar telah masuk ke antrean Sekretaris RT.");
+  });
+
+  // Warga: Kirim Laporan / Aspirasi
+  document.getElementById("btnKirimAduanWarga").addEventListener("click", async () => {
+    const nama = document.getElementById("reqAduanNama").value.trim() || "Warga RT 04";
+    const isi = document.getElementById("reqAduanIsi").value.trim();
+    if (!isi) return alert("Tuliskan laporan Anda!");
+
+    await Store.pushData("req_aduan", { nama, isi, status: "Pending" });
+    closeModal("modalAduanWarga");
+    alert("Laporan Anda telah diteruskan ke Pengurus RT 04.");
+  });
+
+  // Admin Actions
+  window.approveIuran = async (key, nama, blok, nominal) => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_PERMISSIONS[roleKey]?.canEditKas) return;
+    const waktu = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+
+    await Store.updateField("req_iuran", key, { status: "Approved" });
+    await Store.pushData("kas_rt", {
+      jenis: "masuk",
+      nominal,
+      keterangan: `Iuran Warga: ${nama} (${blok})`,
+      oleh: ROLE_PERMISSIONS[roleKey].label,
+      waktu
+    });
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, `Verifikasi iuran ${nama} (${blok})`);
+  };
+
+  window.selesaiSurat = async (key, nama) => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_PERMISSIONS[roleKey]?.canEditWarga) return;
+    await Store.updateField("req_surat", key, { status: "Selesai" });
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, `Menerbitkan surat pengantar untuk ${nama}`);
+  };
+
+  window.selesaiAduan = async (key) => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    await Store.updateField("req_aduan", key, { status: "Selesai" });
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, "Menyelesaikan laporan/aspirasi warga");
+  };
+
+  window.toggleIuranWarga = async (key, nextStatus) => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_PERMISSIONS[roleKey]?.canEditWarga) return;
+    await Store.updateField("data_warga", key, { iuran: nextStatus });
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, `Ubah status iuran warga menjadi ${nextStatus}`);
+  };
+
+  window.hapusKas = async (key) => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_PERMISSIONS[roleKey]?.canEditKas) return;
+    await Store.removeData("kas_rt", key);
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, "Menghapus entri buku kas");
+  };
+
+  window.hapusWarga = async (key) => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_PERMISSIONS[roleKey]?.canEditWarga) return;
+    await Store.removeData("data_warga", key);
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, "Menghapus data kepala keluarga");
+  };
+
+  // Simpan Kas Manual
+  document.getElementById("btnSimpanKas").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_PERMISSIONS[roleKey]?.canEditKas) return;
+    const jenis = document.getElementById("kasJenis").value;
+    const nominal = Number(document.getElementById("kasNominal").value);
+    const keterangan = document.getElementById("kasKet").value.trim();
+    if (!nominal || !keterangan) return alert("Lengkapi nominal dan keterangan!");
+
+    const waktu = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    await Store.pushData("kas_rt", { jenis, nominal, keterangan, oleh: ROLE_PERMISSIONS[roleKey].label, waktu });
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, `Input kas: ${keterangan}`);
+    document.getElementById("kasNominal").value = "";
+    document.getElementById("kasKet").value = "";
+  });
+
+  // Simpan Warga Manual
+  document.getElementById("btnSimpanWarga").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_PERMISSIONS[roleKey]?.canEditWarga) return;
+    const nama = document.getElementById("wargaNama").value.trim();
+    const blok = document.getElementById("wargaBlok").value.trim();
+    const iuran = document.getElementById("wargaIuranStatus").value;
+    if (!nama || !blok) return alert("Lengkapi nama dan blok rumah!");
+
+    await Store.pushData("data_warga", { nama, blok, iuran });
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, `Tambah warga: ${nama} (${blok})`);
+    document.getElementById("wargaNama").value = "";
+    document.getElementById("wargaBlok").value = "";
+  });
+
+  // Simpan Pengumuman
+  document.getElementById("btnSimpanKegiatan").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    const judul = document.getElementById("kegiatanJudul").value.trim();
+    const detail = document.getElementById("kegiatanDetail").value.trim();
+    if (!judul) return alert("Isi judul pengumuman!");
+
+    const waktu = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    await Store.pushData("kegiatan_rt", { judul, detail, oleh: ROLE_PERMISSIONS[roleKey].label, waktu });
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, `Posting pengumuman: ${judul}`);
+    document.getElementById("kegiatanJudul").value = "";
+    document.getElementById("kegiatanDetail").value = "";
+    alert("Pengumuman telah tayang di Papan Informasi Warga!");
+  });
+
+  // Copy Laporan Kas ke WhatsApp
+  document.getElementById("btnCopyLaporanWA").addEventListener("click", () => {
+    const saldo = document.getElementById("adminSaldoDisplay").textContent;
+    const lunas = cachedWarga.filter(w => w.iuran === "Lunas").length;
+    const teks = `*LAPORAN KAS & IURAN RT 04 / RW 013*\nGraha Harapan Regency\n\n💰 *Saldo Kas Saat Ini:* ${saldo}\n🏠 *Warga Lunas Iuran:* ${lunas} dari ${cachedWarga.length} KK\n\nTerima kasih atas partisipasi seluruh warga RT 04.`;
+    navigator.clipboard.writeText(teks);
+    alert("Format laporan kas siap tempel (paste) ke grup WhatsApp warga!");
+  });
+
+  // Update Kata Sandi Jabatan (Ketua RT)
+  document.getElementById("btnUpdateSandi").addEventListener("click", async () => {
+    const roleKey = sessionStorage.getItem("rt04_role");
+    if (!ROLE_PERMISSIONS[roleKey]?.canManagePassword) return;
+    const updated = {
+      ketua: document.getElementById("setPassKetua").value.trim(),
+      bendahara: document.getElementById("setPassBendahara").value.trim(),
+      sekretaris: document.getElementById("setPassSekretaris").value.trim(),
+      pengurus: document.getElementById("setPassPengurus").value.trim()
+    };
+    if (!updated.ketua || !updated.bendahara || !updated.sekretaris || !updated.pengurus) {
+      return alert("Semua kata sandi jabatan tidak boleh kosong!");
+    }
+    await Store.saveAuthPasswords(updated);
+    await catatLog(ROLE_PERMISSIONS[roleKey].label, "Memperbarui kata sandi pengurus");
+    alert("Kata sandi seluruh jabatan berhasil diperbarui!");
+  });
+
+  // Login & Logout Flow
+  document.getElementById("btnOpenLogin").addEventListener("click", () => {
+    document.getElementById("loginError").classList.add("hidden");
+    document.getElementById("passwordInput").value = "";
+    openModal("loginModal");
+  });
+
+  document.getElementById("btnTogglePass").addEventListener("click", () => {
+    const inp = document.getElementById("passwordInput");
+    inp.type = inp.type === "password" ? "text" : "password";
+  });
+
+  document.getElementById("btnSubmitLogin").addEventListener("click", async () => {
+    const roleKey = document.getElementById("roleSelect").value;
+    const pass = document.getElementById("passwordInput").value.trim();
+    const errEl = document.getElementById("loginError");
+    errEl.classList.add("hidden");
+
+    const authMap = await Store.getAuthPasswords();
+    if (authMap[roleKey] === pass) {
+      sessionStorage.setItem("rt04_role", roleKey);
+      isPreviewingWarga = false;
+      closeModal("loginModal");
+      syncInterfaceMode();
+      if (!db) renderAllLocal();
+      await catatLog(ROLE_PERMISSIONS[roleKey].label, "Masuk ke Command Center");
+    } else {
+      errEl.textContent = `Kata sandi salah untuk jabatan ${ROLE_PERMISSIONS[roleKey].label}.`;
+      errEl.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("btnLogout").addEventListener("click", () => {
+    sessionStorage.removeItem("rt04_role");
+    isPreviewingWarga = false;
+    syncInterfaceMode();
+  });
+
+  // Switcher Pratinjau Tampilan Warga vs Command Center Admin
+  document.getElementById("btnToggleViewMode").addEventListener("click", () => {
+    isPreviewingWarga = !isPreviewingWarga;
+    syncInterfaceMode();
+  });
+
+  // Search Warga Public
+  document.getElementById("searchWargaInput").addEventListener("input", (e) => {
+    filterWargaPublic(e.target.value);
+  });
+
+  // Navigasi Bottom Tab Warga
+  document.querySelectorAll(".warga-nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".warga-nav-btn").forEach(b => {
+        b.classList.remove("active", "text-emerald-800", "dark:text-gold-400", "font-bold");
+        b.classList.add("text-slate-400", "font-medium");
+      });
+      btn.classList.add("active", "text-emerald-800", "dark:text-gold-400", "font-bold");
+      btn.classList.remove("text-slate-400", "font-medium");
+
+      document.querySelectorAll(".warga-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(btn.getAttribute("data-warga-tab")).classList.remove("hidden");
+    });
+  });
+
+  // Navigasi Bottom Tab Admin
+  document.querySelectorAll(".admin-nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".admin-nav-btn").forEach(b => {
+        b.classList.remove("active", "text-gold-300", "font-extrabold");
+        b.classList.add("font-medium");
+      });
+      btn.classList.add("active", "text-gold-300", "font-extrabold");
+      btn.classList.remove("font-medium");
+
+      document.querySelectorAll(".admin-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(btn.getAttribute("data-admin-tab")).classList.remove("hidden");
+    });
+  });
+
+  // Dark Mode
+  document.getElementById("btnThemeToggle").addEventListener("click", () => {
+    document.documentElement.classList.toggle("dark");
+  });
+
+  // Init
+  syncInterfaceMode();
+</script>
+</body>
+</html>
