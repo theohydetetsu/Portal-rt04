@@ -477,11 +477,11 @@
                     <div id="list-beranda-announcements" class="space-y-2.5"></div>
                 </div>
 
-                <!-- Jadwal Ronda Lingkungan -->
+                <!-- Jadwal Kegiatan DKM -->
                 <div>
                     <div class="flex items-center gap-1.5 mb-2">
-                        <i data-lucide="moon-star" class="w-4 h-4 text-emerald-700 dark:text-emerald-400"></i>
-                        <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Jadwal Ronda Lingkungan</h3>
+                        <i data-lucide="sparkles" class="w-4 h-4 text-emerald-700 dark:text-emerald-400"></i>
+                        <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Kegiatan DKM</h3>
                     </div>
                     <div id="list-beranda-patrols" class="space-y-2"></div>
                 </div>
@@ -708,6 +708,28 @@
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <!-- TAB STRUKTUR ORGANISASI RT -->
+            <section id="view-struktur" class="hidden space-y-3.5 tab-animate">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                            <i data-lucide="network" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="font-extrabold text-sm text-slate-800 dark:text-slate-100 truncate">Struktur Organisasi</h2>
+                            <p id="struktur-rt-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Kepengurusan RT 04 / RW 13</p>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-admin-edit-struktur" onclick="openEditStrukturModal()" class="hidden bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold items-center gap-1 shrink-0 shadow-xs">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Edit Bagan</span>
+                    </button>
+                </div>
+
+                <!-- Bagan Hierarki Organisasi -->
+                <div id="org-chart-container" class="space-y-1"></div>
             </section>
 
             <!-- TAB 4: LAYANAN WARGA -->
@@ -1055,7 +1077,7 @@
                         </div>
                     </div>
 
-                    <!-- ADMIN SUB-TAB 3: KELOLA PENGUMUMAN, RONDA & POLLING -->
+                    <!-- ADMIN SUB-TAB 3: KELOLA PENGUMUMAN, KEGIATAN DKM & POLLING -->
                     <div id="adm-panel-info" class="hidden space-y-4">
                         <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-amber-300/70 dark:border-amber-500/40 shadow-xs space-y-3">
                             <div class="flex items-center gap-2">
@@ -1136,24 +1158,24 @@
                                     <i data-lucide="moon-star" class="w-4 h-4"></i>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-sm text-slate-800 dark:text-slate-100">Kelola Jadwal Ronda</h3>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Tambah atau hapus jadwal ronda malam</p>
+                                    <h3 class="font-extrabold text-sm text-slate-800 dark:text-slate-100">Kelola Kegiatan DKM</h3>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Tambah atau hapus jadwal pengajian & kegiatan DKM</p>
                                 </div>
                             </div>
 
                             <form onsubmit="addPatrolItem(event)" class="space-y-2 bg-slate-50 dark:bg-slate-900/70 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700">
                                 <div class="grid grid-cols-3 gap-2">
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Hari / Shift</label>
-                                        <input type="text" id="adm-patrol-day" required placeholder="Senin" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+                                        <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Hari / Waktu</label>
+                                        <input type="text" id="adm-patrol-day" required placeholder="Jumat, 19.30" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
                                     </div>
                                     <div class="col-span-2">
-                                        <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Petugas Ronda</label>
-                                        <input type="text" id="adm-patrol-members" required placeholder="Bpk. Ahmad, Bpk. Budi..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+                                        <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Nama Kegiatan & Pengisi</label>
+                                        <input type="text" id="adm-patrol-members" required placeholder="Kajian Rutin / Yasinan Bapak-Bapak..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
                                     </div>
                                 </div>
                                 <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs py-2 rounded-lg">
-                                    + Tambah Jadwal Ronda
+                                    + Tambah Kegiatan DKM
                                 </button>
                             </form>
 
@@ -1374,27 +1396,31 @@
 
         <!-- 3. BILAH NAVIGASI BAWAH -->
         <nav id="app-nav" class="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-30 no-print">
-            <div id="app-nav-grid" class="grid grid-cols-4 gap-1">
-                <button type="button" onclick="switchMainTab('beranda')" id="nav-beranda" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-50 dark:bg-emerald-950/70 transition-all">
+            <div id="app-nav-grid" class="grid grid-cols-5 gap-0.5">
+                <button type="button" onclick="switchMainTab('beranda')" id="nav-beranda" class="relative flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-50 dark:bg-emerald-950/70 transition-all">
                     <i data-lucide="home" class="w-5 h-5 mb-1 shrink-0"></i>
-                    <span class="text-[11px] leading-tight">Beranda</span>
+                    <span class="text-[10px] leading-tight truncate max-w-full">Beranda</span>
                 </button>
-                <button type="button" onclick="switchMainTab('kas')" id="nav-kas" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
+                <button type="button" onclick="switchMainTab('kas')" id="nav-kas" class="relative flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
                     <i data-lucide="wallet" class="w-5 h-5 mb-1 shrink-0"></i>
-                    <span class="text-[11px] leading-tight">Kas RT</span>
+                    <span class="text-[10px] leading-tight truncate max-w-full">Kas RT</span>
                 </button>
-                <button type="button" onclick="switchMainTab('iuran')" id="nav-iuran" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
+                <button type="button" onclick="switchMainTab('iuran')" id="nav-iuran" class="relative flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
                     <i data-lucide="banknote" class="w-5 h-5 mb-1 shrink-0"></i>
-                    <span class="text-[11px] leading-tight">Iuran</span>
+                    <span class="text-[10px] leading-tight truncate max-w-full">Iuran</span>
                 </button>
-                <button type="button" onclick="switchMainTab('layanan')" id="nav-layanan" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
+                <button type="button" onclick="switchMainTab('struktur')" id="nav-struktur" class="relative flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
+                    <i data-lucide="network" class="w-5 h-5 mb-1 shrink-0"></i>
+                    <span class="text-[10px] leading-tight truncate max-w-full">Struktur</span>
+                </button>
+                <button type="button" onclick="switchMainTab('layanan')" id="nav-layanan" class="relative flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
                     <i data-lucide="file-text" class="w-5 h-5 mb-1 shrink-0"></i>
-                    <span class="text-[11px] leading-tight">Layanan</span>
+                    <span class="text-[10px] leading-tight truncate max-w-full">Layanan</span>
                 </button>
-                <button type="button" onclick="switchMainTab('admin')" id="nav-admin" class="relative hidden flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
-                    <span id="nav-admin-badge" class="hidden absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold items-center justify-center shadow-xs">0</span>
+                <button type="button" onclick="switchMainTab('admin')" id="nav-admin" class="relative hidden flex-col items-center justify-center py-2 px-0.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
+                    <span id="nav-admin-badge" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold items-center justify-center shadow-xs">0</span>
                     <i id="nav-admin-icon" data-lucide="shield-check" class="w-5 h-5 mb-1 shrink-0"></i>
-                    <span class="text-[11px] leading-tight">Admin</span>
+                    <span class="text-[10px] leading-tight truncate max-w-full">Admin</span>
                 </button>
             </div>
         </nav>
@@ -2085,6 +2111,87 @@
             </div>
         </div>
 
+
+        <!-- MODAL 18: Edit Bagan Struktur Organisasi (Admin) -->
+        <div id="modal-edit-struktur" onclick="handleBackdropClick(event, 'modal-edit-struktur')" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+            <div class="bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3.5 max-h-[92dvh] flex flex-col">
+                <div class="flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center">
+                            <i data-lucide="network" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-sm text-slate-800 dark:text-slate-100">Edit Bagan Struktur Organisasi</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Penasehat, DKM, Pengurus Inti & 4 Tim Pengurus</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-edit-struktur')" aria-label="Tutup modal struktur" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="saveStrukturForm(event)" class="space-y-2.5 overflow-y-auto flex-1 pr-0.5">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Penasehat</label>
+                            <input type="text" id="org-penasehat" placeholder="Nama Penasehat" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Ketua DKM</label>
+                            <input type="text" id="org-dkm" placeholder="Nama Ketua DKM" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Ketua RT</label>
+                            <input type="text" id="org-ketua" required placeholder="Nama Ketua RT" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Wakil Ketua RT</label>
+                            <input type="text" id="org-wakil" placeholder="Nama Wakil Ketua RT" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Sekretaris</label>
+                            <input type="text" id="org-sekretaris" placeholder="Nama Sekretaris" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">Bendahara</label>
+                            <input type="text" id="org-bendahara" placeholder="Nama Bendahara" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="pt-1 border-t border-slate-100 dark:border-slate-700 space-y-2">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Tim Pengurus (4 Orang)</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="org-role-1" placeholder="Jabatan Tim 1" class="bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] font-bold">
+                            <input type="text" id="org-name-1" placeholder="Nama Anggota 1" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="org-role-2" placeholder="Jabatan Tim 2" class="bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] font-bold">
+                            <input type="text" id="org-name-2" placeholder="Nama Anggota 2" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="org-role-3" placeholder="Jabatan Tim 3" class="bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] font-bold">
+                            <input type="text" id="org-name-3" placeholder="Nama Anggota 3" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="org-role-4" placeholder="Jabatan Tim 4" class="bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] font-bold">
+                            <input type="text" id="org-name-4" placeholder="Nama Anggota 4" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <button type="button" onclick="closeModal('modal-edit-struktur')" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Simpan Struktur</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- MODAL 17: Cetak LPJ Kas Resmi -->
         <div id="modal-lpj-preview" onclick="handleBackdropClick(event, 'modal-lpj-preview')" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
             <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-4 shadow-2xl space-y-3 my-auto max-h-[94dvh] flex flex-col">
@@ -2390,6 +2497,20 @@
                 bankHolder: 'Bendahara RT 04',
                 bankNumber: '',
                 qrisImage: '',
+                orgStructure: {
+                    penasehat: 'Bpk. H. Ahmad (Penasehat)',
+                    ketuaDkm: 'Bpk. Ust. Abdurrahman',
+                    ketuaRt: 'Bpk. Miftahul Huda',
+                    wakilKetua: 'Wakil Ketua RT 04',
+                    sekretaris: 'Sekretaris RT 04',
+                    bendahara: 'Bpk. Dimas',
+                    tim: [
+                        { role: 'Seksi Keamanan', name: 'Koordinator Keamanan' },
+                        { role: 'Seksi Kebersihan', name: 'Koordinator Kebersihan' },
+                        { role: 'Seksi Sosial & DKM', name: 'Koordinator Sosial' },
+                        { role: 'Seksi Humas & Sarpras', name: 'Koordinator Sarpras' }
+                    ]
+                },
                 emSatpam: '',
                 emAmbulans: '119',
                 emPln: '123',
@@ -2607,6 +2728,7 @@
                 bankHolder: val.bankHolder || DEFAULT_STATE.settings.bankHolder,
                 bankNumber: String(val.bankNumber || '').trim(),
                 qrisImage: String(val.qrisImage || '').trim(),
+                orgStructure: normalizeOrgStructure(val.orgStructure, val),
                 emSatpam: String(val.emSatpam || '').trim(),
                 emAmbulans: String(val.emAmbulans || DEFAULT_STATE.settings.emAmbulans).trim(),
                 emPln: String(val.emPln || DEFAULT_STATE.settings.emPln).trim(),
@@ -2798,8 +2920,8 @@
                     { id: 'demo_ann2', title: 'Jadwal Fogging Nyamuk DBD Tahap II', category: 'Kesehatan', date: 'Sabtu, 08.30 WIB', content: 'Petugas fogging akan menyisir seluruh halaman depan dan saluran air Blok A sampai C.', pinned: false, createdAt: 1796256000000 }
                 ],
                 patrols: [
-                    { id: 'demo_pat1', day: 'Malam Minggu', members: 'Bpk. Ahmad (A-01), Bpk. Budi (A-03), Bpk. Eko (B-01)' },
-                    { id: 'demo_pat2', day: 'Malam Rabu', members: 'Bpk. Rahmat (B-02), Bpk. Dimas (A-05)' }
+                    { id: 'demo_pat1', day: 'Malam Jumat, 19.30 WIB', members: 'Pengajian Rutin & Yasinan Bapak-Bapak di Masjid' },
+                    { id: 'demo_pat2', day: 'Ahad Pagi, 06.00 WIB', members: 'Kajian Subuh & Sarapan Bersama Jamaah' }
                 ],
                 polls: [
                     {
@@ -3049,6 +3171,7 @@
             const bankHolder = String(getVal('bankHolder', 'cfg-bank-holder')).trim() || 'Bendahara RT 04';
             const bankNumber = String(getVal('bankNumber', 'cfg-bank-number')).trim();
             const qrisImage = draft.qrisImage !== undefined ? draft.qrisImage : (state.settings.qrisImage || '');
+            const orgStructure = state.settings.orgStructure || normalizeOrgStructure(null, state.settings);
             const chairman = String(getVal('chairman', 'cfg-chairman')).trim();
             const waKetua = normalizeWaNumber(getVal('waKetua', 'cfg-wa-ketua'));
             const treasurer = String(getVal('treasurer', 'cfg-treasurer')).trim();
@@ -3064,7 +3187,7 @@
 
             const updatedSettings = {
                 rtName, areaName, housingName: areaName, year,
-                bankName, bankHolder, bankNumber, qrisImage,
+                bankName, bankHolder, bankNumber, qrisImage, orgStructure,
                 chairman, headName: chairman, waKetua, waNumber: waKetua, waPhone: waKetua,
                 treasurer, treasurerName: treasurer, waBendahara,
                 namaSekretaris, waSekretaris,
@@ -3173,22 +3296,14 @@
             const navGrid = document.getElementById('app-nav-grid');
             const navAdminBtn = document.getElementById('nav-admin');
             if (navGrid && navAdminBtn) {
-                const navAdminBadge = document.getElementById('nav-admin-badge');
-            if (navAdminBadge) {
-                const pendingCnt = state.transfers.filter(t => t.status !== 'approved').length;
-                navAdminBadge.textContent = pendingCnt > 9 ? '9+' : String(pendingCnt);
-                navAdminBadge.classList.toggle('hidden', !isAdmin || pendingCnt === 0);
-                navAdminBadge.classList.toggle('flex', isAdmin && pendingCnt > 0);
-            }
-
-            if (isAdmin) {
-                    navGrid.classList.remove('grid-cols-4');
-                    navGrid.classList.add('grid-cols-5');
+                if (isAdmin) {
+                    navGrid.classList.remove('grid-cols-5');
+                    navGrid.classList.add('grid-cols-6');
                     navAdminBtn.classList.remove('hidden');
                     navAdminBtn.classList.add('flex');
                 } else {
-                    navGrid.classList.remove('grid-cols-5');
-                    navGrid.classList.add('grid-cols-4');
+                    navGrid.classList.remove('grid-cols-6');
+                    navGrid.classList.add('grid-cols-5');
                     navAdminBtn.classList.add('hidden');
                     navAdminBtn.classList.remove('flex');
                 }
@@ -3206,6 +3321,12 @@
                     el.classList.toggle('flex', isAdmin);
                 }
             });
+            const btnEditStruktur = document.getElementById('btn-admin-edit-struktur');
+            if (btnEditStruktur) {
+                const allowStruktur = canEditOrgStructure();
+                btnEditStruktur.classList.toggle('hidden', !allowStruktur);
+                btnEditStruktur.classList.toggle('flex', allowStruktur);
+            }
 
             renderAll(true);
         }
@@ -3221,10 +3342,10 @@
             activeTab = tab;
 
             const availableTabs = isAdmin
-                ? ['beranda', 'kas', 'iuran', 'layanan', 'admin']
-                : ['beranda', 'kas', 'iuran', 'layanan'];
+                ? ['beranda', 'kas', 'iuran', 'struktur', 'layanan', 'admin']
+                : ['beranda', 'kas', 'iuran', 'struktur', 'layanan'];
 
-            ['beranda', 'kas', 'iuran', 'layanan', 'admin'].forEach(t => {
+            ['beranda', 'kas', 'iuran', 'struktur', 'layanan', 'admin'].forEach(t => {
                 const sec = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`nav-${t}`);
                 if (!sec || !btn) return;
@@ -3234,10 +3355,10 @@
                 }
                 if (t === tab) {
                     sec.classList.remove('hidden');
-                    btn.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-xl text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-50 dark:bg-emerald-950/70 transition-all';
+                    btn.className = 'relative flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-50 dark:bg-emerald-950/70 transition-all';
                 } else {
                     sec.classList.add('hidden');
-                    btn.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all';
+                    btn.className = 'relative flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all';
                 }
             });
 
@@ -3497,6 +3618,14 @@
 
             syncLayananRecipientOptions();
             renderBerandaLists();
+            renderOrgStructure();
+            const navAdminBadgeEl = document.getElementById('nav-admin-badge');
+            if (navAdminBadgeEl) {
+                const pendingCnt = state.transfers.filter(t => t.status !== 'approved').length;
+                navAdminBadgeEl.textContent = pendingCnt > 9 ? '9+' : String(pendingCnt);
+                navAdminBadgeEl.classList.toggle('hidden', !isAdmin || pendingCnt === 0);
+                navAdminBadgeEl.classList.toggle('flex', isAdmin && pendingCnt > 0);
+            }
             renderKasLedger();
             renderKasChart();
             renderCitizenMonthPills();
@@ -3726,7 +3855,7 @@
 
             const patrolBox = document.getElementById('list-beranda-patrols');
             if (!state.patrols.length) {
-                patrolBox.innerHTML = `<div class="bg-white dark:bg-slate-800 rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200/80 dark:border-slate-700">Belum ada jadwal ronda.</div>`;
+                patrolBox.innerHTML = `<div class="bg-white dark:bg-slate-800 rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200/80 dark:border-slate-700">Belum ada jadwal kegiatan DKM.</div>`;
             } else {
                 patrolBox.innerHTML = state.patrols.map(r => `
                     <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-between gap-2">
@@ -4492,14 +4621,14 @@
             }
 
             document.getElementById('list-admin-patrols').innerHTML = !state.patrols.length
-                ? `<p class="text-center text-xs text-slate-400 py-2">Belum ada jadwal ronda.</p>`
+                ? `<p class="text-center text-xs text-slate-400 py-2">Belum ada kegiatan DKM.</p>`
                 : state.patrols.map(r => `
                     <div class="bg-slate-50 dark:bg-slate-900/70 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
                             <p class="font-bold text-emerald-800 dark:text-emerald-300">${escapeHtml(r.day)}</p>
                             <p class="text-[11px] text-slate-600 dark:text-slate-300 truncate">${escapeHtml(r.members)}</p>
                         </div>
-                        <button type="button" onclick="deletePatrolItem('${escapeHtml(r.id)}')" aria-label="Hapus jadwal ronda" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 shrink-0">
+                        <button type="button" onclick="deletePatrolItem('${escapeHtml(r.id)}')" aria-label="Hapus kegiatan DKM" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 shrink-0">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
@@ -5629,14 +5758,14 @@ Terima kasih atas partisipasi dan kerjasamanya.
             document.getElementById('adm-patrol-day').value = '';
             document.getElementById('adm-patrol-members').value = '';
             state.patrols = [...state.patrols, item];
-            await writeAtomicPathToFirebase(`patrols/${patId}`, item, true, 'Jadwal ronda ditambahkan!');
+            await writeAtomicPathToFirebase(`patrols/${patId}`, item, true, 'Kegiatan DKM ditambahkan!');
         }
 
         function deletePatrolItem(id) {
             if (!isAdmin) return;
-            openConfirmDialog('Hapus Jadwal Ronda', 'Hapus jadwal ronda ini?', async () => {
+            openConfirmDialog('Hapus Kegiatan DKM', 'Hapus kegiatan DKM ini?', async () => {
                 state.patrols = state.patrols.filter(x => x.id !== id);
-                await removeAtomicPathFromFirebase(`patrols/${id}`, true, 'Jadwal ronda dihapus.');
+                await removeAtomicPathFromFirebase(`patrols/${id}`, true, 'Kegiatan DKM dihapus.');
             });
         }
 
@@ -6142,6 +6271,177 @@ Terima kasih atas partisipasi dan kerjasamanya.
             } catch (e) {
                 window.location.reload();
             }
+        }
+
+
+        // =====================================================================
+        // BAGAN STRUKTUR ORGANISASI RT
+        // =====================================================================
+        function normalizeOrgStructure(rawOrg, rawSettings) {
+            const org = rawOrg || {};
+            const st = rawSettings || {};
+            const defaultTim = [
+                { role: 'Seksi Keamanan', name: 'Koordinator Keamanan' },
+                { role: 'Seksi Kebersihan', name: 'Koordinator Kebersihan' },
+                { role: 'Seksi Sosial & DKM', name: 'Koordinator Sosial' },
+                { role: 'Seksi Humas & Sarpras', name: 'Koordinator Sarpras' }
+            ];
+            const rawTim = Array.isArray(org.tim) ? org.tim : toArraySafe(org.tim);
+            const tim = [0, 1, 2, 3].map(i => ({
+                role: String((rawTim[i] && rawTim[i].role) || defaultTim[i].role).trim(),
+                name: String((rawTim[i] && rawTim[i].name) || defaultTim[i].name).trim()
+            }));
+            return {
+                penasehat: String(org.penasehat || 'Bpk. H. Ahmad (Penasehat)').trim(),
+                ketuaDkm: String(org.ketuaDkm || 'Bpk. Ust. Abdurrahman').trim(),
+                ketuaRt: String(org.ketuaRt || st.chairman || st.headName || 'Bpk. Miftahul Huda').trim(),
+                wakilKetua: String(org.wakilKetua || 'Wakil Ketua RT 04').trim(),
+                sekretaris: String(org.sekretaris || st.namaSekretaris || 'Sekretaris RT 04').trim(),
+                bendahara: String(org.bendahara || st.treasurer || st.treasurerName || 'Bpk. Dimas').trim(),
+                tim
+            };
+        }
+
+        function renderOrgStructure() {
+            const box = document.getElementById('org-chart-container');
+            const sub = document.getElementById('struktur-rt-subtitle');
+            if (!box) return;
+            const s = state.settings;
+            if (sub) sub.textContent = `Kepengurusan ${s.rtName} • ${s.areaName}`;
+            const org = s.orgStructure || normalizeOrgStructure(null, s);
+
+            const waBadge = (phone, role, name) => {
+                const digits = normalizeWaNumber(phone);
+                if (!digits) return '';
+                const msg = encodeURIComponent(`Assalamu'alaikum / Halo ${name} (${role} ${s.rtName}), saya warga ingin berkoordinasi.`);
+                return `<a href="https://wa.me/${digits}?text=${msg}" target="_blank" rel="noopener noreferrer" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-600 text-white text-[9px] font-bold hover:bg-green-700"><i data-lucide="message-circle" class="w-2.5 h-2.5"></i><span>Chat WA</span></a>`;
+            };
+
+            box.innerHTML = `
+                <!-- Level 1: Penasehat & Ketua DKM -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-amber-300/80 dark:border-amber-500/40 shadow-xs text-center">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 font-extrabold text-[9px] uppercase tracking-wider">Penasehat</span>
+                        <p class="font-extrabold text-xs text-slate-800 dark:text-slate-100 mt-1 leading-snug">${escapeHtml(org.penasehat)}</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-teal-300/80 dark:border-teal-600/40 shadow-xs text-center">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300 font-extrabold text-[9px] uppercase tracking-wider">Ketua DKM</span>
+                        <p class="font-extrabold text-xs text-slate-800 dark:text-slate-100 mt-1 leading-snug">${escapeHtml(org.ketuaDkm)}</p>
+                    </div>
+                </div>
+
+                <!-- Garis Penghubung -->
+                <div class="flex justify-center">
+                    <div class="w-0.5 h-4 bg-emerald-400/70 dark:bg-emerald-600"></div>
+                </div>
+
+                <!-- Level 2: Ketua RT & Wakil Ketua RT -->
+                <div class="luxury-emerald-card rounded-2xl p-3.5 text-white text-center relative">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[10px] uppercase tracking-wider">Ketua RT</span>
+                    <p class="font-extrabold text-sm mt-1">${escapeHtml(org.ketuaRt)}</p>
+                    ${waBadge(s.waKetua, 'Ketua RT', org.ketuaRt)}
+                </div>
+
+                <div class="flex justify-center">
+                    <div class="w-0.5 h-3.5 bg-emerald-400/70 dark:bg-emerald-600"></div>
+                </div>
+
+                <div class="max-w-[78%] mx-auto bg-white dark:bg-slate-800 rounded-2xl p-3 border border-emerald-300/80 dark:border-emerald-700 shadow-xs text-center">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-extrabold text-[9px] uppercase tracking-wider">Wakil Ketua RT</span>
+                    <p class="font-extrabold text-xs text-slate-800 dark:text-slate-100 mt-1">${escapeHtml(org.wakilKetua)}</p>
+                </div>
+
+                <!-- Garis Cabang ke Sekretaris & Bendahara -->
+                <div class="flex flex-col items-center">
+                    <div class="w-0.5 h-3 bg-emerald-400/70 dark:bg-emerald-600"></div>
+                    <div class="w-1/2 h-0.5 bg-emerald-400/70 dark:bg-emerald-600"></div>
+                    <div class="w-1/2 flex justify-between">
+                        <div class="w-0.5 h-3 bg-emerald-400/70 dark:bg-emerald-600"></div>
+                        <div class="w-0.5 h-3 bg-emerald-400/70 dark:bg-emerald-600"></div>
+                    </div>
+                </div>
+
+                <!-- Level 3: Sekretaris & Bendahara -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-200 dark:border-slate-700 shadow-xs text-center">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 font-extrabold text-[9px] uppercase tracking-wider">Sekretaris</span>
+                        <p class="font-extrabold text-xs text-slate-800 dark:text-slate-100 mt-1 leading-snug">${escapeHtml(org.sekretaris)}</p>
+                        ${waBadge(s.waSekretaris, 'Sekretaris', org.sekretaris)}
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border border-slate-200 dark:border-slate-700 shadow-xs text-center">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-extrabold text-[9px] uppercase tracking-wider">Bendahara</span>
+                        <p class="font-extrabold text-xs text-slate-800 dark:text-slate-100 mt-1 leading-snug">${escapeHtml(org.bendahara)}</p>
+                        ${waBadge(s.waBendahara, 'Bendahara', org.bendahara)}
+                    </div>
+                </div>
+
+                <!-- Garis Penghubung ke Tim Pengurus -->
+                <div class="flex justify-center">
+                    <div class="w-0.5 h-4 bg-emerald-400/70 dark:bg-emerald-600"></div>
+                </div>
+
+                <!-- Level 4: Tim Pengurus (4 Orang) -->
+                <div class="bg-emerald-50/60 dark:bg-slate-800/70 rounded-2xl p-3 border border-emerald-200/80 dark:border-slate-700 space-y-2">
+                    <p class="text-center text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Tim Pengurus & Koordinator Bidang</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${org.tim.map(member => `
+                        <div class="bg-white dark:bg-slate-900 rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-700 text-center shadow-xs">
+                            <p class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">${escapeHtml(member.role)}</p>
+                            <p class="font-bold text-xs text-slate-800 dark:text-slate-100 mt-0.5 leading-snug">${escapeHtml(member.name)}</p>
+                        </div>`).join('')}
+                    </div>
+                </div>
+            `;
+            refreshIcons();
+        }
+
+        function canEditOrgStructure() {
+            if (!isAdmin) return false;
+            const role = getActiveOfficerLabel();
+            return role === 'Ketua RT' || role === 'Sekretaris RT';
+        }
+
+        function openEditStrukturModal() {
+            if (!canEditOrgStructure()) {
+                showToast('Edit bagan struktur hanya untuk Ketua RT & Sekretaris RT.');
+                return;
+            }
+            const org = state.settings.orgStructure || normalizeOrgStructure(null, state.settings);
+            document.getElementById('org-penasehat').value = org.penasehat || '';
+            document.getElementById('org-dkm').value = org.ketuaDkm || '';
+            document.getElementById('org-ketua').value = org.ketuaRt || '';
+            document.getElementById('org-wakil').value = org.wakilKetua || '';
+            document.getElementById('org-sekretaris').value = org.sekretaris || '';
+            document.getElementById('org-bendahara').value = org.bendahara || '';
+            [0, 1, 2, 3].forEach(i => {
+                document.getElementById(`org-role-${i + 1}`).value = (org.tim[i] && org.tim[i].role) || '';
+                document.getElementById(`org-name-${i + 1}`).value = (org.tim[i] && org.tim[i].name) || '';
+            });
+            openModal('modal-edit-struktur');
+        }
+
+        async function saveStrukturForm(e) {
+            e.preventDefault();
+            if (!canEditOrgStructure()) {
+                showToast('Akses ditolak: hanya Ketua RT & Sekretaris RT.');
+                return;
+            }
+            const nextOrg = {
+                penasehat: document.getElementById('org-penasehat').value.trim() || '-',
+                ketuaDkm: document.getElementById('org-dkm').value.trim() || '-',
+                ketuaRt: document.getElementById('org-ketua').value.trim() || state.settings.chairman,
+                wakilKetua: document.getElementById('org-wakil').value.trim() || '-',
+                sekretaris: document.getElementById('org-sekretaris').value.trim() || '-',
+                bendahara: document.getElementById('org-bendahara').value.trim() || '-',
+                tim: [0, 1, 2, 3].map(i => ({
+                    role: document.getElementById(`org-role-${i + 1}`).value.trim() || `Tim Pengurus ${i + 1}`,
+                    name: document.getElementById(`org-name-${i + 1}`).value.trim() || '-'
+                }))
+            };
+            state.settings.orgStructure = nextOrg;
+            closeModal('modal-edit-struktur');
+            recordAdminActivity('Update Struktur', 'Bagan Struktur Organisasi diperbarui');
+            await writeAtomicPathToFirebase('settings/orgStructure', nextOrg, true, 'Bagan Struktur Organisasi tersimpan!');
         }
 
         // =====================================================================
