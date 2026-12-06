@@ -138,6 +138,15 @@
         .tab-animate {
             animation: fadeSlideUp 0.18s ease-out;
         }
+        @keyframes shimmerWave {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.08) 75%);
+            background-size: 200% 100%;
+            animation: shimmerWave 1.4s infinite linear;
+        }
 
         @media print {
             @page {
@@ -309,6 +318,7 @@
                                 <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
                                 <span>Saldo Kas RT Terkini</span>
                             </div>
+                            <div id="home-saldo-skeleton" class="hidden h-8 w-36 rounded-xl skeleton-shimmer mt-1"></div>
                             <h2 id="home-saldo-kas" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 text-white">Rp 0</h2>
                         </div>
                         <button type="button" onclick="switchMainTab('iuran')" class="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-amber-300/40 rounded-2xl px-3 py-2 text-right shrink-0 transition-all active:scale-95">
@@ -402,6 +412,16 @@
                             </div>
                         </div>
 
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10px]">
+                                <span id="rumahku-progress-label" class="font-semibold text-slate-500 dark:text-slate-400">Progres Tahun Ini: 0/12 bulan</span>
+                                <span id="rumahku-lunas-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[9px]">★ Lunas 12 Bulan</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div id="rumahku-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
                         <div id="rumahku-pending-notice" class="hidden bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-700 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                             <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i>
                             <span id="rumahku-pending-text">Konfirmasi transfer sedang menunggu verifikasi Bendahara.</span>
@@ -482,6 +502,15 @@
                         <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Nomor Darurat Lingkungan</h3>
                     </div>
                     <div id="list-beranda-emergencies" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- Footer Versi & Muat Ulang -->
+                <div class="pt-2 pb-1 text-center space-y-1">
+                    <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500">Portal Digital RT 04 • Versi 4.5</p>
+                    <button type="button" onclick="forceReloadLatestApp()" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        <span>Muat Ulang Versi Terbaru</span>
+                    </button>
                 </div>
             </section>
 
@@ -631,6 +660,7 @@
                             <button type="button" onclick="setCitizenIuranStatusFilter('paid')" id="cit-stat-paid" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Sudah Setor (&gt; Rp 0)</button>
                             <button type="button" onclick="setCitizenIuranStatusFilter('unpaid')" id="cit-stat-unpaid" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Nominal Rp 0</button>
                         </div>
+                        <div id="citizen-block-pills" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
                     </div>
 
                     <div id="list-citizen-iuran-monthly" class="space-y-2"></div>
@@ -641,6 +671,10 @@
                     <div class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 rounded-xl px-3 py-2 flex items-center justify-between text-[11px] text-emerald-900 dark:text-emerald-200">
                         <span>Geser tabel ke samping untuk melihat nominal <strong>Jan – Des</strong></span>
                         <span class="font-bold">35rb = Rp 35.000</span>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="yearly-matrix-search" oninput="renderYearlyMatrix()" placeholder="Cari nama atau blok di tabel setahun (misal: B-04)..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
                     </div>
 
                     <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/90 dark:border-slate-700 shadow-xs overflow-hidden">
@@ -1292,9 +1326,26 @@
                             </form>
                         </div>
 
+                        <!-- Log Aktivitas 4 Admin (Audit Trail) -->
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center">
+                                        <i data-lucide="history" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-extrabold text-xs text-slate-800 dark:text-slate-100">Log Aktivitas Pengurus</h4>
+                                        <p class="text-[10px] text-slate-400">Riwayat perubahan oleh 4 admin secara real-time</p>
+                                    </div>
+                                </div>
+                                <span id="adm-activity-count" class="text-[10px] font-bold text-slate-400">0 Log</span>
+                            </div>
+                            <div id="list-admin-activity-logs" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                        </div>
+
                         <!-- Utilitas Kode GitHub & Laporan Grup WA -->
                         <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-2">
-                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Utilitas GitHub Pages & Laporan Grup WA:</p>
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Utilitas GitHub Pages & Bagikan Link Warga (v4.5):</p>
                             <div class="grid grid-cols-2 gap-2">
                                 <button type="button" onclick="copyAllHtmlCode()" class="bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold text-xs py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5">
                                     <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
@@ -1305,6 +1356,10 @@
                                     <span class="truncate">Unduh index.html</span>
                                 </button>
                             </div>
+                            <button type="button" onclick="copyCitizenPortalInviteLink()" class="w-full bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5">
+                                <i data-lucide="link" class="w-4 h-4"></i>
+                                <span>Salin Pesan Undangan Portal Warga</span>
+                            </button>
                             <button type="button" onclick="openWaIuranReportModal()" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
                                 <i data-lucide="share-2" class="w-4 h-4"></i>
                                 <span>Share Laporan Iuran ke WA</span>
@@ -1336,7 +1391,8 @@
                     <i data-lucide="file-text" class="w-5 h-5 mb-1 shrink-0"></i>
                     <span class="text-[11px] leading-tight">Layanan</span>
                 </button>
-                <button type="button" onclick="switchMainTab('admin')" id="nav-admin" class="hidden flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
+                <button type="button" onclick="switchMainTab('admin')" id="nav-admin" class="relative hidden flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 font-medium transition-all">
+                    <span id="nav-admin-badge" class="hidden absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold items-center justify-center shadow-xs">0</span>
                     <i id="nav-admin-icon" data-lucide="shield-check" class="w-5 h-5 mb-1 shrink-0"></i>
                     <span class="text-[11px] leading-tight">Admin</span>
                 </button>
@@ -1388,8 +1444,8 @@
                                 <i id="pin-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
-                        <p class="text-center text-[11px] text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 rounded-xl py-1.5 px-2 mt-2">
-                            PIN default awal: <strong>123456</strong>
+                        <p class="text-center text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+                            Masukkan PIN khusus pengurus RT 04.
                         </p>
                     </div>
                     <p id="pin-error-text" class="hidden text-xs text-rose-600 text-center font-bold">PIN salah! Silakan periksa kembali.</p>
@@ -1873,6 +1929,15 @@
                     </ol>
                 </div>
 
+                <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 space-y-1.5 text-xs text-slate-800 dark:text-slate-200">
+                    <p class="font-bold">Cara Pasang di iPhone / iPad (Safari):</p>
+                    <ol class="list-decimal list-inside space-y-1 text-[11px] leading-relaxed">
+                        <li>Buka halaman ini menggunakan browser <strong>Safari</strong>.</li>
+                        <li>Ketuk ikon <strong>Bagikan (kotak dengan panah ke atas)</strong> di bagian bawah layar.</li>
+                        <li>Gulir ke bawah lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong> dan ketuk <strong>Tambah</strong>.</li>
+                    </ol>
+                </div>
+
                 <button type="button" onclick="closeModal('modal-pwa-install')" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs py-3 rounded-xl">
                     Mengerti
                 </button>
@@ -2321,7 +2386,8 @@
             announcements: [],
             patrols: [],
             transfers: [],
-            polls: []
+            polls: [],
+            activityLogs: []
         };
 
         let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -2334,6 +2400,9 @@
         let iuranViewMode = 'monthly';
         let citizenMonthKey = MONTH_DEFS[new Date().getMonth()] ? MONTH_DEFS[new Date().getMonth()].key : 'dec';
         let citizenStatusFilter = 'all';
+        let citizenBlockFilter = 'all';
+        let kasShowAll = false;
+        let isInitialSyncDone = false;
         let adminMonthKey = citizenMonthKey;
         let adminStatusFilter = 'all';
 
@@ -2653,7 +2722,8 @@
             }));
             const transfers = toArraySafe(raw.transfers).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             const polls = normalizePollsArray(raw.polls);
-            return { settings, residents, transactions, announcements, patrols, transfers, polls };
+            const activityLogs = toArraySafe(raw.activityLogs).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)).slice(0, 30);
+            return { settings, residents, transactions, announcements, patrols, transfers, polls, activityLogs };
         }
 
         function updateCloudBadge(mode) {
@@ -2768,12 +2838,23 @@
                 const cached = safeStorageGet(window.localStorage, CACHE_STORAGE_KEY, null);
                 if (cached) {
                     state = normalizeRootPayload(JSON.parse(cached));
+                    isInitialSyncDone = true;
                     renderAll(true);
+                } else {
+                    const skel = document.getElementById('home-saldo-skeleton');
+                    const h2 = document.getElementById('home-saldo-kas');
+                    if (skel && h2 && db) {
+                        skel.classList.remove('hidden');
+                        h2.classList.add('hidden');
+                        setTimeout(() => { isInitialSyncDone = true; renderAll(false); }, 1800);
+                    }
                 }
             } catch (e) {}
 
             if (!db) {
+                isInitialSyncDone = true;
                 updateCloudBadge('offline');
+                renderAll(false);
                 return;
             }
 
@@ -2793,7 +2874,7 @@
                 updateCloudBadge('offline');
             }
 
-            const monitoredNodes = ['settings', 'residents', 'transactions', 'announcements', 'patrols', 'transfers', 'polls'];
+            const monitoredNodes = ['settings', 'residents', 'transactions', 'announcements', 'patrols', 'transfers', 'polls', 'activityLogs'];
             monitoredNodes.forEach(nodeName => {
                 db.ref(nodeName).on('value', (snap) => {
                     const val = snap.val();
@@ -2815,7 +2896,10 @@
                         state.transfers = toArraySafe(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     } else if (nodeName === 'polls') {
                         state.polls = normalizePollsArray(val);
+                    } else if (nodeName === 'activityLogs') {
+                        state.activityLogs = toArraySafe(val).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)).slice(0, 30);
                     }
+                    isInitialSyncDone = true;
 
                     safeStorageSet(window.localStorage, CACHE_STORAGE_KEY, JSON.stringify(state));
                     updateCloudBadge('live');
@@ -2976,6 +3060,7 @@
             settingsDraft = null;
             hasUnsavedSettings = false;
             state.settings = updatedSettings;
+            recordAdminActivity('Simpan Pengaturan', 'Identitas / Rekening / PIN diperbarui');
             await writeAtomicPathToFirebase('settings', updatedSettings, true, 'Semua pengaturan berhasil disimpan!');
         }
 
@@ -3072,7 +3157,15 @@
             const navGrid = document.getElementById('app-nav-grid');
             const navAdminBtn = document.getElementById('nav-admin');
             if (navGrid && navAdminBtn) {
-                if (isAdmin) {
+                const navAdminBadge = document.getElementById('nav-admin-badge');
+            if (navAdminBadge) {
+                const pendingCnt = state.transfers.filter(t => t.status !== 'approved').length;
+                navAdminBadge.textContent = pendingCnt > 9 ? '9+' : String(pendingCnt);
+                navAdminBadge.classList.toggle('hidden', !isAdmin || pendingCnt === 0);
+                navAdminBadge.classList.toggle('flex', isAdmin && pendingCnt > 0);
+            }
+
+            if (isAdmin) {
                     navGrid.classList.remove('grid-cols-4');
                     navGrid.classList.add('grid-cols-5');
                     navAdminBtn.classList.remove('hidden');
@@ -3349,7 +3442,13 @@
             });
 
             const { totalMasuk, totalKeluar, saldo } = calculateCashTotals();
-            document.getElementById('home-saldo-kas').textContent = formatRupiah(saldo);
+            const skelEl = document.getElementById('home-saldo-skeleton');
+            const saldoH2 = document.getElementById('home-saldo-kas');
+            if (isInitialSyncDone && skelEl && saldoH2) {
+                skelEl.classList.add('hidden');
+                saldoH2.classList.remove('hidden');
+            }
+            saldoH2.textContent = formatRupiah(saldo);
             document.getElementById('home-kas-masuk').textContent = formatRupiah(totalMasuk);
             document.getElementById('home-kas-keluar').textContent = formatRupiah(totalKeluar);
 
@@ -3736,7 +3835,11 @@
                 box.innerHTML = `<div class="bg-white dark:bg-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200/80 dark:border-slate-700">Belum ada transaksi kas yang sesuai filter/pencarian.</div>`;
                 return;
             }
-            box.innerHTML = filtered.map(t => {
+            const limit = (!kasShowAll && !query) ? 15 : filtered.length;
+            const visibleItems = filtered.slice(0, limit);
+            const hasMore = filtered.length > visibleItems.length;
+
+            box.innerHTML = visibleItems.map(t => {
                 const isInc = t.type === 'income';
                 const hasReceipt = Boolean(t.hasReceipt || t.receiptImage);
                 return `
@@ -3763,8 +3866,16 @@
                         </button>
                     </div>` : ''}
                 </div>`;
-            }).join('');
+            }).join('') + (hasMore ? `
+                <button type="button" onclick="showAllKasTransactions()" class="w-full py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 transition-all">
+                    Tampilkan Semua (${filtered.length} Transaksi)
+                </button>` : '');
             refreshIcons();
+        }
+
+        function showAllKasTransactions() {
+            kasShowAll = true;
+            renderKasLedger();
         }
 
         async function openTransactionReceiptPhoto(txId) {
@@ -3862,6 +3973,7 @@
             document.getElementById('selected-month-percent').textContent = `${stats.percent}%`;
             document.getElementById('selected-month-bar').style.width = `${stats.percent}%`;
 
+            renderCitizenBlockPills();
             const query = (document.getElementById('citizen-iuran-search').value || '').toLowerCase().trim();
             const filtered = state.residents.filter(r => {
                 const nominal = getCitizenMonthNominal(r, key);
@@ -3869,8 +3981,10 @@
                 const okStatus = citizenStatusFilter === 'all' ||
                                  (citizenStatusFilter === 'paid' && hasPaid) ||
                                  (citizenStatusFilter === 'unpaid' && !hasPaid);
+                const blkLetter = extractBlockGroup(r.block);
+                const okBlock = citizenBlockFilter === 'all' || blkLetter === citizenBlockFilter;
                 const okSearch = !query || r.name.toLowerCase().includes(query) || r.block.toLowerCase().includes(query);
-                return okStatus && okSearch;
+                return okStatus && okBlock && okSearch;
             });
 
             const box = document.getElementById('list-citizen-iuran-monthly');
@@ -3978,7 +4092,16 @@
             MONTH_DEFS.forEach(d => { monthlyTotals[d.key] = 0; });
             let grandTotalYear = 0;
 
-            tbody.innerHTML = state.residents.map((r, idx) => {
+            const yq = (document.getElementById('yearly-matrix-search')?.value || '').toLowerCase().trim();
+            const matrixList = state.residents.filter(r => !yq || r.name.toLowerCase().includes(yq) || r.block.toLowerCase().includes(yq));
+
+            if (!matrixList.length) {
+                tbody.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-xs text-slate-400">Tidak ada warga yang cocok dengan pencarian "${escapeHtml(yq)}".</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = matrixList.map((r, idx) => {
                 const rowBg = idx % 2 === 0 ? 'bg-white dark:bg-slate-800' : 'bg-slate-50/70 dark:bg-slate-800/70';
                 let citizenYearSum = 0;
 
@@ -4207,6 +4330,7 @@
                 updateCloudBadge('syncing');
                 await db.ref().update(updates);
                 updateCloudBadge('live');
+                recordAdminActivity("ACC Transfer", `${trf.residentName} (${trf.residentBlock}) - ${formatRupiah(trf.amount)}`);
                 showToast(`Transfer ${trf.residentName} (${formatRupiah(trf.amount)}) di-ACC oleh ${officer}!`);
             } catch (err) {
                 updateCloudBadge('offline');
@@ -4333,6 +4457,23 @@
                         </button>
                     </div>
                 `).join('');
+
+            const actBox = document.getElementById('list-admin-activity-logs');
+            const actCount = document.getElementById('adm-activity-count');
+            if (actBox && actCount) {
+                actCount.textContent = `${state.activityLogs.length} Log`;
+                actBox.innerHTML = !state.activityLogs.length
+                    ? `<p class="text-center text-[11px] text-slate-400 py-2">Belum ada riwayat aktivitas pengurus.</p>`
+                    : state.activityLogs.slice(0, 20).map(l => `
+                        <div class="bg-slate-50 dark:bg-slate-900/70 rounded-xl px-2.5 py-2 text-[11px] flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(l.officer)} • <span class="text-emerald-700 dark:text-emerald-300">${escapeHtml(l.action)}</span></p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(l.detail)}</p>
+                            </div>
+                            <span class="text-[9px] font-mono text-slate-400 shrink-0">${escapeHtml(l.timeLabel || '')}</span>
+                        </div>
+                    `).join('');
+            }
 
             document.getElementById('list-admin-patrols').innerHTML = !state.patrols.length
                 ? `<p class="text-center text-xs text-slate-400 py-2">Belum ada jadwal ronda.</p>`
@@ -4641,6 +4782,7 @@ Terima kasih atas partisipasi dan kerjasamanya.
             });
 
             closeModal('modal-edit-month-nominal');
+            recordAdminActivity("Ubah Iuran", `${r ? r.name : "Warga"} (${mDef.short}) -> ${formatRupiah(cleanNominal)}`);
             await writeAtomicPathToFirebase(`residents/${resId}/months/${mKey}`, cleanNominal, true, `${r ? r.name : 'Warga'} (${mDef.short}): ${formatRupiah(cleanNominal)}`);
         }
 
@@ -5346,6 +5488,7 @@ Terima kasih atas partisipasi dan kerjasamanya.
 
             state.transactions = sortTransactionsDesc(state.transactions.map(t => t.id === txId ? updatedTx : t));
             closeModal('modal-edit-tx');
+            recordAdminActivity("Edit Kas", `${updatedTx.desc} (${formatRupiah(updatedTx.amount)})`);
             await writeAtomicPathToFirebase(`transactions/${txId}`, updatedTx, true, 'Catatan transaksi kas diperbarui!');
         }
 
@@ -5613,6 +5756,14 @@ Terima kasih atas partisipasi dan kerjasamanya.
                 statusEl.className = 'font-bold text-amber-700 dark:text-amber-300';
             }
             document.getElementById('rumahku-yearly-total').textContent = formatRupiah(yearNom);
+            const paidMonthsCnt = MONTH_DEFS.filter(d => getCitizenMonthNominal(resident, d.key) > 0).length;
+            const progPct = Math.round((paidMonthsCnt / 12) * 100);
+            const progLabel = document.getElementById('rumahku-progress-label');
+            const progBar = document.getElementById('rumahku-progress-bar');
+            const lunasBadge = document.getElementById('rumahku-lunas-badge');
+            if (progLabel) progLabel.textContent = `Progres Tahun Ini: ${paidMonthsCnt}/12 bulan`;
+            if (progBar) progBar.style.width = `${progPct}%`;
+            if (lunasBadge) lunasBadge.classList.toggle('hidden', paidMonthsCnt < 12);
 
             const pendingTrf = state.transfers.find(t =>
                 t.status !== 'approved' &&
@@ -5911,6 +6062,70 @@ Terima kasih atas partisipasi dan kerjasamanya.
             document.body.classList.add('printing-lpj');
             window.print();
             setTimeout(() => document.body.classList.remove('printing-lpj'), 500);
+        }
+
+
+        function extractBlockGroup(blockStr) {
+            const clean = String(blockStr || '').trim().toUpperCase();
+            const m = clean.match(/^([A-Z]+)/);
+            return m ? `Blok ${m[1]}` : 'Lainnya';
+        }
+
+        function renderCitizenBlockPills() {
+            const container = document.getElementById('citizen-block-pills');
+            if (!container) return;
+            const groups = Array.from(new Set(state.residents.map(r => extractBlockGroup(r.block)))).sort();
+            if (groups.length <= 1) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+            const items = ['all', ...groups];
+            container.innerHTML = items.map(g => {
+                const active = g === citizenBlockFilter;
+                const label = g === 'all' ? `Semua Blok (${state.residents.length})` : g;
+                return `<button type="button" onclick="setCitizenBlockFilter('${escapeHtml(g)}')" class="px-3 py-1 rounded-full text-[11px] font-bold shrink-0 transition-all ${active ? 'bg-amber-500 text-slate-950 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">${escapeHtml(label)}</button>`;
+            }).join('');
+        }
+
+        function setCitizenBlockFilter(blk) {
+            citizenBlockFilter = blk;
+            renderCitizenIuranMonthly();
+        }
+
+        function recordAdminActivity(action, detail) {
+            if (!isAdmin) return;
+            const now = new Date();
+            const logId = 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const entry = {
+                id: logId,
+                officer: getActiveOfficerLabel(),
+                action: String(action || 'Aksi'),
+                detail: String(detail || ''),
+                timeLabel: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                createdAt: Date.now()
+            };
+            state.activityLogs = [entry, ...state.activityLogs].slice(0, 30);
+            if (db) {
+                db.ref(`activityLogs/${logId}`).set(entry).catch(() => {});
+            }
+        }
+
+        function copyCitizenPortalInviteLink() {
+            const s = state.settings;
+            const url = getCitizenPortalUrl();
+            const msg = `Assalamu'alaikum / Salam sejahtera Bapak/Ibu Warga *${s.rtName}* (${s.areaName}).\n\nSilakan simpan & pasang aplikasi *Portal Digital ${s.rtName}* di HP untuk cek transparansi Kas RT, status iuran, konfirmasi transfer, dan layanan surat:\n${url}`;
+            copyTextToClipboard(msg, 'Pesan undangan link Portal Warga berhasil disalin!');
+        }
+
+        function forceReloadLatestApp() {
+            try {
+                const u = new URL(window.location.href);
+                u.searchParams.set('v', Date.now());
+                window.location.replace(u.toString());
+            } catch (e) {
+                window.location.reload();
+            }
         }
 
         // =====================================================================
