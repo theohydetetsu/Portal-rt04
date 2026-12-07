@@ -2698,8 +2698,24 @@
                     ]
                 };
 
-                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+                const useHostedPwaFiles = async () => {
+                    if (window.location.protocol.startsWith('http')) {
+                        try {
+                            const res = await fetch('./manifest.json', { method: 'HEAD' });
+                            if (res.ok) {
+                                document.getElementById('pwa-manifest').href = './manifest.json';
+                                document.getElementById('pwa-apple-icon').href = './icon-512.png';
+                                if ('serviceWorker' in navigator) {
+                                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                                }
+                                return;
+                            }
+                        } catch (e) {}
+                    }
+                    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                    document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+                };
+                useHostedPwaFiles();
             } catch (e) {}
         }
 
