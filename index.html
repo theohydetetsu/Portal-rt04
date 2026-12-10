@@ -604,7 +604,6 @@
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
                         <button type="button" onclick="setKasFundFilter('rt')" id="kas-fund-rt" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-800 text-amber-300 shadow-xs shrink-0">Kas Umum RT</button>
                         <button type="button" onclick="setKasFundFilter('dkm')" id="kas-fund-dkm" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Kas DKM / Masjid</button>
-                        <button type="button" onclick="setKasFundFilter('sosial')" id="kas-fund-sosial" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Dana Sosial</button>
                         <button type="button" onclick="setKasFundFilter('all')" id="kas-fund-all" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Gabungan Semua</button>
                     </div>
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
@@ -1120,7 +1119,6 @@
                                     <select id="adm-tx-fund" onchange="syncCashCategoryOptions('adm-tx-fund', 'adm-tx-cat')" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
                                         <option value="rt">Kas Umum RT</option>
                                         <option value="dkm">Kas DKM / Masjid</option>
-                                        <option value="sosial">Dana Sosial / Duka</option>
                                     </select>
                                 </div>
                                 <div>
@@ -2514,7 +2512,6 @@
                         <select id="etx-fund" onchange="syncCashCategoryOptions('etx-fund', 'etx-cat')" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
                             <option value="rt">Kas Umum RT</option>
                             <option value="dkm">Kas DKM / Masjid</option>
-                            <option value="sosial">Dana Sosial / Duka</option>
                         </select>
                     </div>
                     <div>
@@ -3617,7 +3614,7 @@
             if (kasTitle) {
                 kasTitle.textContent = perms.canEditKasDkmOnly
                     ? 'Catat Kas DKM / Masjid (Infak, Wakaf, Donasi)'
-                    : (role === 'Bendahara RT' ? 'Catat Kas RT & Dana Sosial' : 'Catat Transaksi Kas & Nota');
+                    : (role === 'Bendahara RT' ? 'Catat Kas Umum RT' : 'Catat Transaksi Kas & Nota');
             }
 
             const populateFundSelect = (sel) => {
@@ -3627,14 +3624,13 @@
                     sel.value = 'dkm';
                     sel.disabled = true;
                 } else if (role === 'Bendahara RT') {
-                    const prev = sel.value === 'sosial' ? 'sosial' : 'rt';
-                    sel.innerHTML = '<option value="rt">Kas Umum RT</option><option value="sosial">Dana Sosial / Duka</option>';
-                    sel.value = prev;
-                    sel.disabled = false;
+                    sel.innerHTML = '<option value="rt">Kas Umum RT</option>';
+                    sel.value = 'rt';
+                    sel.disabled = true;
                 } else {
-                    const prev = sel.value || 'rt';
-                    sel.innerHTML = '<option value="rt">Kas Umum RT</option><option value="dkm">Kas DKM / Masjid</option><option value="sosial">Dana Sosial / Duka</option>';
-                    sel.value = ['rt', 'dkm', 'sosial'].includes(prev) ? prev : 'rt';
+                    const prev = sel.value === 'dkm' ? 'dkm' : 'rt';
+                    sel.innerHTML = '<option value="rt">Kas Umum RT</option><option value="dkm">Kas DKM / Masjid</option>';
+                    sel.value = prev;
                     sel.disabled = false;
                 }
             };
@@ -3952,13 +3948,11 @@
         }
 
         function getTxFund(tx) {
-            return (tx && (tx.fund === 'dkm' || tx.fund === 'sosial')) ? tx.fund : 'rt';
+            return (tx && tx.fund === 'dkm') ? 'dkm' : 'rt';
         }
 
         function getTxFundLabel(fund) {
-            if (fund === 'dkm') return 'Kas DKM';
-            if (fund === 'sosial') return 'Dana Sosial';
-            return 'Kas RT';
+            return fund === 'dkm' ? 'Kas DKM' : 'Kas RT';
         }
 
         function calculateCashTotals(fundFilter = 'all') {
@@ -4504,7 +4498,7 @@
 
         function setKasFundFilter(fund) {
             kasFundFilter = fund || 'all';
-            ['all', 'rt', 'dkm', 'sosial'].forEach(key => {
+            ['all', 'rt', 'dkm'].forEach(key => {
                 const btn = document.getElementById('kas-fund-' + key);
                 if (!btn) return;
                 btn.className = (key === kasFundFilter)
@@ -4515,8 +4509,7 @@
             if (lblEl) {
                 lblEl.textContent = kasFundFilter === 'dkm'
                     ? 'Saldo Akhir Kas DKM / Masjid'
-                    : (kasFundFilter === 'sosial' ? 'Saldo Akhir Dana Sosial'
-                    : (kasFundFilter === 'all' ? 'Total Gabungan Semua Kas' : 'Saldo Akhir Kas Umum RT'));
+                    : (kasFundFilter === 'all' ? 'Total Gabungan Kas RT & DKM' : 'Saldo Akhir Kas Umum RT');
             }
             const kasTotals = calculateCashTotals(kasFundFilter);
             document.getElementById('kas-saldo-akhir').textContent = formatRupiah(kasTotals.saldo);
