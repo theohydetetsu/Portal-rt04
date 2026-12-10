@@ -346,6 +346,14 @@
                             <p id="home-kas-keluar" class="font-bold text-xs sm:text-sm mt-0.5 text-white">Rp 0</p>
                         </div>
                     </div>
+
+                    <button type="button" onclick="openDkmKasTab()" class="relative z-10 mt-2.5 w-full bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-left transition-all active:scale-[0.99]">
+                        <span class="text-[10px] font-bold text-amber-200 flex items-center gap-1.5">
+                            <i data-lucide="moon-star" class="w-3.5 h-3.5"></i>
+                            <span>Saldo Kas DKM / Masjid (Terpisah)</span>
+                        </span>
+                        <span id="home-saldo-dkm" class="font-mono font-extrabold text-xs text-white">Rp 0</span>
+                    </button>
                 </div>
 
                 <!-- 4 Tombol Akses Cepat Warga -->
@@ -527,7 +535,7 @@
                 <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-3">
                     <div class="space-y-2.5">
                         <div>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Saldo Akhir Kas RT</p>
+                            <p id="kas-saldo-label" class="text-xs text-slate-500 dark:text-slate-400 font-medium">Saldo Akhir Kas Umum RT</p>
                             <h2 id="kas-saldo-akhir" class="text-2xl font-extrabold text-emerald-800 dark:text-emerald-300">Rp 0</h2>
                         </div>
                         <div id="kas-admin-actions" class="hidden flex-wrap items-center gap-1.5">
@@ -594,10 +602,10 @@
                         <input type="text" id="kas-search-input" oninput="renderKasLedger()" placeholder="Cari keterangan atau kategori transaksi kas..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
                     </div>
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-                        <button type="button" onclick="setKasFundFilter('all')" id="kas-fund-all" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-800 text-amber-300 shadow-xs shrink-0">Semua Dana</button>
-                        <button type="button" onclick="setKasFundFilter('rt')" id="kas-fund-rt" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Kas Umum RT</button>
+                        <button type="button" onclick="setKasFundFilter('rt')" id="kas-fund-rt" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-800 text-amber-300 shadow-xs shrink-0">Kas Umum RT</button>
                         <button type="button" onclick="setKasFundFilter('dkm')" id="kas-fund-dkm" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Kas DKM / Masjid</button>
                         <button type="button" onclick="setKasFundFilter('sosial')" id="kas-fund-sosial" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Dana Sosial</button>
+                        <button type="button" onclick="setKasFundFilter('all')" id="kas-fund-all" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">Gabungan Semua</button>
                     </div>
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
                         <button type="button" onclick="setKasFilter('all')" id="kas-filter-all" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-xs shrink-0">Semua</button>
@@ -1067,7 +1075,7 @@
                                     <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
                                         <i data-lucide="wallet" class="w-4 h-4"></i>
                                     </div>
-                                    <h3 class="font-extrabold text-sm text-slate-800 dark:text-slate-100">Catat Transaksi Kas & Nota</h3>
+                                    <h3 id="adm-kas-panel-title" class="font-extrabold text-sm text-slate-800 dark:text-slate-100">Catat Transaksi Kas & Nota</h3>
                                 </div>
                                 <button type="button" onclick="shareCashReportToWA()" class="bg-green-600 hover:bg-green-700 active:scale-95 text-white px-2.5 py-1.5 rounded-xl text-[10px] font-bold flex items-center gap-1 shrink-0 shadow-xs">
                                     <i data-lucide="share-2" class="w-3 h-3"></i>
@@ -1109,7 +1117,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Sumber / Kantong Dana</label>
-                                    <select id="adm-tx-fund" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
+                                    <select id="adm-tx-fund" onchange="syncCashCategoryOptions('adm-tx-fund', 'adm-tx-cat')" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
                                         <option value="rt">Kas Umum RT</option>
                                         <option value="dkm">Kas DKM / Masjid</option>
                                         <option value="sosial">Dana Sosial / Duka</option>
@@ -2503,7 +2511,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Sumber / Kantong Dana</label>
-                        <select id="etx-fund" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
+                        <select id="etx-fund" onchange="syncCashCategoryOptions('etx-fund', 'etx-cat')" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
                             <option value="rt">Kas Umum RT</option>
                             <option value="dkm">Kas DKM / Masjid</option>
                             <option value="sosial">Dana Sosial / Duka</option>
@@ -2733,7 +2741,7 @@
         let activeTab = 'beranda';
         let activeAdminSubTab = 'iuran';
         let kasFilter = 'all';
-        let kasFundFilter = 'all';
+        let kasFundFilter = 'rt';
         let pendingReportPhotoBase64 = '';
         let currentCitizenCardCode = '';
         let currentLetterPreviewMeta = null;
@@ -3605,24 +3613,34 @@
             document.getElementById('adm-card-dkm')?.classList.toggle('hidden', !perms.canManageDkm);
             document.getElementById('adm-card-letters')?.classList.toggle('hidden', !perms.canManageLetterArchive);
 
-            const txFundSel = document.getElementById('adm-tx-fund');
-            const etxFundSel = document.getElementById('etx-fund');
-            if (txFundSel) {
-                if (perms.canEditKasDkmOnly) {
-                    txFundSel.value = 'dkm';
-                    txFundSel.disabled = true;
-                } else {
-                    txFundSel.disabled = false;
-                }
+            const kasTitle = document.getElementById('adm-kas-panel-title');
+            if (kasTitle) {
+                kasTitle.textContent = perms.canEditKasDkmOnly
+                    ? 'Catat Kas DKM / Masjid (Infak, Wakaf, Donasi)'
+                    : (role === 'Bendahara RT' ? 'Catat Kas RT & Dana Sosial' : 'Catat Transaksi Kas & Nota');
             }
-            if (etxFundSel) {
+
+            const populateFundSelect = (sel) => {
+                if (!sel) return;
                 if (perms.canEditKasDkmOnly) {
-                    etxFundSel.value = 'dkm';
-                    etxFundSel.disabled = true;
+                    sel.innerHTML = '<option value="dkm">Kas DKM / Masjid</option>';
+                    sel.value = 'dkm';
+                    sel.disabled = true;
+                } else if (role === 'Bendahara RT') {
+                    const prev = sel.value === 'sosial' ? 'sosial' : 'rt';
+                    sel.innerHTML = '<option value="rt">Kas Umum RT</option><option value="sosial">Dana Sosial / Duka</option>';
+                    sel.value = prev;
+                    sel.disabled = false;
                 } else {
-                    etxFundSel.disabled = false;
+                    const prev = sel.value || 'rt';
+                    sel.innerHTML = '<option value="rt">Kas Umum RT</option><option value="dkm">Kas DKM / Masjid</option><option value="sosial">Dana Sosial / Duka</option>';
+                    sel.value = ['rt', 'dkm', 'sosial'].includes(prev) ? prev : 'rt';
+                    sel.disabled = false;
                 }
-            }
+            };
+            populateFundSelect(document.getElementById('adm-tx-fund'));
+            populateFundSelect(document.getElementById('etx-fund'));
+            syncCashCategoryOptions('adm-tx-fund', 'adm-tx-cat');
 
             const btnArchiveLetter = document.getElementById('btn-archive-letter-admin');
             if (btnArchiveLetter) btnArchiveLetter.classList.toggle('hidden', !(isAdmin && perms.canManageLetterArchive));
@@ -3695,7 +3713,11 @@
             ['btn-admin-share-kas', 'btn-admin-lpj-kas', 'btn-admin-csv-kas', 'btn-admin-share-iuran', 'btn-admin-csv-iuran'].forEach(btnId => {
                 const el = document.getElementById(btnId);
                 if (el) {
-                    const showBtn = isAdmin && (btnId.includes('kas') ? (perms.canEditKasAll || perms.canEditKasDkmOnly) : perms.canEditIuran);
+                    const showBtn = isAdmin && (
+                        btnId === 'btn-admin-share-kas'
+                            ? (perms.canEditKasAll || perms.canEditKasDkmOnly)
+                            : (btnId.includes('kas') ? perms.canEditKasAll : perms.canEditIuran)
+                    );
                     el.classList.toggle('hidden', !showBtn);
                     el.classList.toggle('flex', showBtn);
                 }
@@ -3839,6 +3861,48 @@
             }
         }
 
+        const RT_CASH_CATEGORIES = [
+            'Iuran Bulanan Warga',
+            'Saldo Awal Kas',
+            'Donasi / Sumbangan',
+            'Kebersihan & Sampah',
+            'Keamanan & Ronda',
+            'Perbaikan Fasilitas',
+            'Kegiatan & Sosial'
+        ];
+
+        const DKM_CASH_CATEGORIES = [
+            'Infak & Sedekah',
+            'Kotak Amal',
+            'Wakaf',
+            'Donasi Jemaah',
+            'Bantuan / Hibah Pemerintah & Lembaga Zakat',
+            'Saldo Awal Kas DKM',
+            'Operasional Masjid / Musholla',
+            'Kajian & Syiar Islam',
+            'Honor Imam / Khatib / Marbot',
+            'Santunan & Sosial DKM',
+            'Sarana & Prasarana Ibadah'
+        ];
+
+        function syncCashCategoryOptions(fundSelectId, catSelectId, preferredVal = '') {
+            const fundEl = document.getElementById(fundSelectId);
+            const catEl = document.getElementById(catSelectId);
+            if (!fundEl || !catEl) return;
+            const fund = fundEl.value || 'rt';
+            const list = fund === 'dkm' ? DKM_CASH_CATEGORIES : RT_CASH_CATEGORIES;
+            const current = preferredVal || catEl.value;
+            catEl.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            if (list.includes(current)) {
+                catEl.value = current;
+            }
+        }
+
+        function openDkmKasTab() {
+            switchMainTab('kas');
+            setKasFundFilter('dkm');
+        }
+
         function getTxFund(tx) {
             return (tx && (tx.fund === 'dkm' || tx.fund === 'sosial')) ? tx.fund : 'rt';
         }
@@ -3853,7 +3917,12 @@
             let totalMasuk = 0;
             let totalKeluar = 0;
             state.transactions.forEach(tx => {
-                if (fundFilter !== 'all' && getTxFund(tx) !== fundFilter) return;
+                const f = getTxFund(tx);
+                if (fundFilter === 'rt_only_non_dkm') {
+                    if (f === 'dkm') return;
+                } else if (fundFilter !== 'all' && f !== fundFilter) {
+                    return;
+                }
                 if (tx.type === 'income') totalMasuk += Number(tx.amount || 0);
                 else totalKeluar += Number(tx.amount || 0);
             });
@@ -3975,7 +4044,8 @@
                 el.textContent = s.year || '2026';
             });
 
-            const { totalMasuk, totalKeluar, saldo } = calculateCashTotals();
+            const { totalMasuk, totalKeluar, saldo } = calculateCashTotals('rt_only_non_dkm');
+            const dkmTotals = calculateCashTotals('dkm');
             const skelEl = document.getElementById('home-saldo-skeleton');
             const saldoH2 = document.getElementById('home-saldo-kas');
             if (isInitialSyncDone && skelEl && saldoH2) {
@@ -3985,6 +4055,8 @@
             saldoH2.textContent = formatRupiah(saldo);
             document.getElementById('home-kas-masuk').textContent = formatRupiah(totalMasuk);
             document.getElementById('home-kas-keluar').textContent = formatRupiah(totalKeluar);
+            const homeDkmEl = document.getElementById('home-saldo-dkm');
+            if (homeDkmEl) homeDkmEl.textContent = formatRupiah(dkmTotals.saldo);
 
             const kasTotals = calculateCashTotals(kasFundFilter);
             document.getElementById('kas-saldo-akhir').textContent = formatRupiah(kasTotals.saldo);
@@ -4391,6 +4463,13 @@
                     ? 'px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-800 text-amber-300 shadow-xs shrink-0'
                     : 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0';
             });
+            const lblEl = document.getElementById('kas-saldo-label');
+            if (lblEl) {
+                lblEl.textContent = kasFundFilter === 'dkm'
+                    ? 'Saldo Akhir Kas DKM / Masjid'
+                    : (kasFundFilter === 'sosial' ? 'Saldo Akhir Dana Sosial'
+                    : (kasFundFilter === 'all' ? 'Total Gabungan Semua Kas' : 'Saldo Akhir Kas Umum RT'));
+            }
             const kasTotals = calculateCashTotals(kasFundFilter);
             document.getElementById('kas-saldo-akhir').textContent = formatRupiah(kasTotals.saldo);
             document.getElementById('kas-total-masuk').textContent = formatRupiah(kasTotals.totalMasuk);
@@ -4990,9 +5069,10 @@
             renderAdminCitizensList();
 
             const perms = getRolePermissions();
+            const roleNow = getActiveOfficerLabel();
             const visibleAdminTxs = perms.canEditKasDkmOnly
                 ? state.transactions.filter(t => getTxFund(t) === 'dkm')
-                : state.transactions;
+                : (roleNow === 'Bendahara RT' ? state.transactions.filter(t => getTxFund(t) !== 'dkm') : state.transactions);
             const txList = document.getElementById('list-admin-transactions');
             txList.innerHTML = !visibleAdminTxs.length
                 ? `<p class="text-center text-xs text-slate-400 py-3">${perms.canEditKasDkmOnly ? 'Belum ada transaksi Kas DKM / Masjid.' : 'Belum ada transaksi kas.'}</p>`
@@ -5832,25 +5912,30 @@ Terima kasih atas partisipasi dan kerjasamanya.
         function shareCashReportToWA() {
             if (!isAdmin) return;
             const s = state.settings;
-            const { totalMasuk, totalKeluar, saldo } = calculateCashTotals();
+            const roleNow = getActiveOfficerLabel();
+            const isDkmMode = roleNow === 'Ketua DKM' || (kasFundFilter === 'dkm' && roleNow !== 'Bendahara RT');
+            const fundKey = isDkmMode ? 'dkm' : 'rt_only_non_dkm';
+            const { totalMasuk, totalKeluar, saldo } = calculateCashTotals(fundKey);
             const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
             const citizenUrl = getCitizenPortalUrl();
+            const titleLabel = isDkmMode ? `KAS DKM / MASJID ${s.rtName.toUpperCase()}` : `KAS ${s.rtName.toUpperCase()}`;
+            const txSubset = state.transactions.filter(t => isDkmMode ? getTxFund(t) === 'dkm' : getTxFund(t) !== 'dkm');
 
-            let text = `*LAPORAN TRANSPARANSI KAS ${s.rtName.toUpperCase()}*\n`;
+            let text = `*LAPORAN TRANSPARANSI ${titleLabel}*\n`;
             text += `${s.areaName}\n`;
             text += `Per Tanggal: ${todayStr}\n`;
             text += `━━━━━━━━━━━━━━━━━━\n`;
             text += `• Total Pemasukan : ${formatRupiahNbsp(totalMasuk)}\n`;
             text += `• Total Pengeluaran: ${formatRupiahNbsp(totalKeluar)}\n`;
-            text += `• *SALDO AKHIR KAS  : ${formatRupiahNbsp(saldo)}*\n`;
+            text += `• *SALDO AKHIR      : ${formatRupiahNbsp(saldo)}*\n`;
             text += `━━━━━━━━━━━━━━━━━━\n\n`;
             text += `*5 Transaksi Terakhir:*\n`;
-            state.transactions.slice(0, 5).forEach(t => {
+            txSubset.slice(0, 5).forEach(t => {
                 const sign = t.type === 'income' ? '+' : '-';
                 text += `${t.date} | ${t.desc} (${sign}${formatRupiahNbsp(t.amount)})\n`;
             });
             text += `\nCek rincian lengkap di Portal Warga:\n${citizenUrl}\n`;
-            text += `_Bendahara ${s.rtName}_`;
+            text += `_${isDkmMode ? 'Ketua DKM' : 'Bendahara'} ${s.rtName}_`;
 
             window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
         }
@@ -6351,8 +6436,9 @@ Terima kasih atas partisipasi dan kerjasamanya.
             document.getElementById('etx-id').value = tx.id;
             document.getElementById('etx-date').value = tx.date || '';
             document.getElementById('etx-type').value = tx.type || 'income';
-            if (document.getElementById('etx-fund')) document.getElementById('etx-fund').value = getTxFund(tx);
-            document.getElementById('etx-cat').value = tx.category || 'Iuran Bulanan Warga';
+            const txFund = getTxFund(tx);
+            if (document.getElementById('etx-fund')) document.getElementById('etx-fund').value = txFund;
+            syncCashCategoryOptions('etx-fund', 'etx-cat', tx.category);
             document.getElementById('etx-amt').value = Number(tx.amount || 0);
             document.getElementById('etx-desc').value = tx.desc || '';
             openModal('modal-edit-tx');
