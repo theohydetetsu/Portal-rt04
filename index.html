@@ -3092,12 +3092,32 @@
                 ? String(r.id)
                 : (fallbackKey ? String(fallbackKey) : ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)));
 
+            const monthsYear = String((r && r.monthsYear) || '2026');
+            const monthsByYear = {};
+            if (r && r.monthsByYear && typeof r.monthsByYear === 'object') {
+                Object.keys(r.monthsByYear).forEach(yrKey => {
+                    const rawYr = r.monthsByYear[yrKey];
+                    if (rawYr && typeof rawYr === 'object') {
+                        const yrMonths = createEmptyNominalMonths(0);
+                        MONTH_DEFS.forEach(def => {
+                            yrMonths[def.key] = parseCellToNominal(rawYr[def.key], fee);
+                        });
+                        monthsByYear[String(yrKey)] = yrMonths;
+                    }
+                });
+            }
+            if (!monthsByYear[monthsYear]) {
+                monthsByYear[monthsYear] = months;
+            }
+
             return {
                 id: resolvedId,
                 name: String((r && r.name) || 'Warga').trim(),
                 block: String((r && r.block) || '-').trim() || '-',
                 phone: normalizeWaNumber((r && r.phone) || ''),
-                months
+                months,
+                monthsYear,
+                monthsByYear
             };
         }
 
@@ -4029,9 +4049,17 @@
             return '+' + d;
         }
 
-        function getCitizenMonthNominal(resident, monthKey) {
-            if (!resident || !resident.months) return 0;
-            return parseCellToNominal(resident.months[monthKey], state.settings.monthlyFee);
+        function getCitizenMonthNominal(resident, monthKey, targetYear = null) {
+            if (!resident) return 0;
+            const yr = String(targetYear || state.settings.year || '2026');
+            if (resident.monthsByYear && resident.monthsByYear[yr]) {
+                return parseCellToNominal(resident.monthsByYear[yr][monthKey], state.settings.monthlyFee);
+            }
+            const legacyYear = String(resident.monthsYear || '2026');
+            if (yr === legacyYear && resident.months) {
+                return parseCellToNominal(resident.months[monthKey], state.settings.monthlyFee);
+            }
+            return 0;
         }
 
         function getCitizenYearlyNominal(resident) {
@@ -5183,15 +5211,21 @@
                 );
             }
 
+            const activeYr = String(state.settings.year || '2026');
             if (targetResident) {
+                let updatedTrfRes = null;
                 state.residents = state.residents.map(r => {
                     if (r.id !== targetResident.id) return r;
                     const months = { ...createEmptyNominalMonths(0) };
-                    MONTH_DEFS.forEach(d => { months[d.key] = getCitizenMonthNominal(r, d.key); });
+                    MONTH_DEFS.forEach(d => { months[d.key] = getCitizenMonthNominal(r, d.key, activeYr); });
                     months[trf.monthKey] = Number(trf.amount) || 0;
-                    return { ...r, months };
+                    const nextByYear = { ...(r.monthsByYear || {}), [activeYr]: months };
+                    updatedTrfRes = { ...r, months, monthsYear: activeYr, monthsByYear: nextByYear };
+                    return updatedTrfRes;
                 });
-                updates[`residents/${targetResident.id}/months/${trf.monthKey}`] = Number(trf.amount) || 0;
+                if (updatedTrfRes) {
+                    updates[`residents/${targetResident.id}`] = updatedTrfRes;
+                }
             } else {
                 const newResId = 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
                 const months = createEmptyNominalMonths(0);
@@ -5444,21 +5478,14 @@
             if (!r) return;
             const phone = normalizeWaNumber(r.phone);
             const s = state.settings;
-            const activeIdx = Math.max(0, MONTH_DEFS.findIndex(m => m.key === adminMonthKey));
-            const mDef = MONTH_DEFS[activeIdx] || MONTH_DEFS[11];
+            const mDef = MONTH_DEFS.find(m => m.key === adminMonthKey) || MONTH_DEFS[11];
             const stdFee = Math.max(0, Number(s.monthlyFee || 35000));
-
-            const unpaidMonths = [];
-            for (let i = 0; i <= activeIdx; i++) {
-                const mk = MONTH_DEFS[i].key;
-                if (getCitizenMonthNominal(r, mk) <= 0) {
-                    unpaidMonths.push(MONTH_DEFS[i].short);
-                }
-            }
-            const totalDue = (unpaidMonths.length || 1) * stdFee;
-            const detailLine = unpaidMonths.length > 1
-                ? `iuran warga *${s.rtName}* (${unpaidMonths.length} bulan: ${unpaidMonths.join(', ')} ${s.year}) total *${formatRupiah(totalDue)}*`
-                : `iuran warga *${s.rtName}* bulan *${mDef.full} ${s.year}* sebesar *${formatRupiah(stdFee)}*`;
+            const prevYearNum = Number(s.year || 2026) - 1;
+            const hasPrevDecArrears = prevYearNum >= 2026 && (adminMonthKey === 'jan' || adminMonthKey === 'feb') && getCitizenMonthNominal(r, 'dec', String(prevYearNum)) <= 0;
+            const prevDecNote = hasPrevDecArrears
+                ? `\n\n_Catatan: Iuran bulan *Desember ${prevYearNum}* sebesar *${formatRupiah(stdFee)}* juga tercatat belum lunas (total *${formatRupiah(stdFee * 2)}*)._`
+                : '';
+            const detailLine = `iuran warga *${s.rtName}* bulan *${mDef.full} ${s.year}* sebesar *${formatRupiah(stdFee)}*${prevDecNote}`;
 
             const bankInfo = s.bankNumber
                 ? `\nTransfer ke Rekening Kas RT:\n*${s.bankName || 'Bank'}* No. Rek: *${s.bankNumber}*\na.n. *${s.bankHolder || s.treasurer}*`
@@ -5530,6 +5557,8 @@ Terima kasih atas partisipasi dan kerjasamanya.
                 const hasPaid = nominal > 0;
                 const yearlyTotal = getCitizenYearlyNominal(r);
                 const hasPhone = Boolean(normalizeWaNumber(r.phone));
+                const prevYrNum = Number(state.settings.year || 2026) - 1;
+                const hasPrevDecBadge = prevYrNum >= 2026 && (key === 'jan' || key === 'feb') && getCitizenMonthNominal(r, 'dec', String(prevYrNum)) <= 0;
 
                 return `
                 <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 border ${hasPaid ? 'border-emerald-200 dark:border-emerald-800/70' : 'border-slate-200/80 dark:border-slate-700'} shadow-xs space-y-2">
@@ -5542,6 +5571,7 @@ Terima kasih atas partisipasi dan kerjasamanya.
                             <p class="text-[10px] text-slate-400 mt-0.5">
                                 Total ${escapeHtml(state.settings.year)}: <strong class="text-emerald-700 dark:text-emerald-300">${formatRupiah(yearlyTotal)}</strong>
                                 ${hasPhone ? ` • <span class="font-mono text-slate-500">+${escapeHtml(r.phone)}</span>` : ''}
+                                ${hasPrevDecBadge ? ` • <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">Tunggakan Des ${prevYrNum}</span>` : ''}
                             </p>
                         </div>
 
@@ -5722,17 +5752,23 @@ Terima kasih atas partisipasi dan kerjasamanya.
             const r = state.residents.find(x => x.id === resId);
             const mDef = MONTH_DEFS.find(m => m.key === mKey) || MONTH_DEFS[11];
 
+            const activeYr = String(state.settings.year || '2026');
+            let updatedResidentObj = null;
             state.residents = state.residents.map(item => {
                 if (item.id !== resId) return item;
                 const nextMonths = { ...createEmptyNominalMonths(0) };
-                MONTH_DEFS.forEach(d => { nextMonths[d.key] = getCitizenMonthNominal(item, d.key); });
+                MONTH_DEFS.forEach(d => { nextMonths[d.key] = getCitizenMonthNominal(item, d.key, activeYr); });
                 nextMonths[mKey] = cleanNominal;
-                return { ...item, months: nextMonths };
+                const nextByYear = { ...(item.monthsByYear || {}), [activeYr]: nextMonths };
+                updatedResidentObj = { ...item, months: nextMonths, monthsYear: activeYr, monthsByYear: nextByYear };
+                return updatedResidentObj;
             });
 
             closeModal('modal-edit-month-nominal');
-            recordAdminActivity("Ubah Iuran", `${r ? r.name : "Warga"} (${mDef.short}) -> ${formatRupiah(cleanNominal)}`);
-            await writeAtomicPathToFirebase(`residents/${resId}/months/${mKey}`, cleanNominal, true, `${r ? r.name : 'Warga'} (${mDef.short}): ${formatRupiah(cleanNominal)}`);
+            recordAdminActivity("Ubah Iuran", `${r ? r.name : "Warga"} (${mDef.short} ${activeYr}) -> ${formatRupiah(cleanNominal)}`);
+            if (updatedResidentObj) {
+                await writeAtomicPathToFirebase(`residents/${resId}`, updatedResidentObj, true, `${r ? r.name : 'Warga'} (${mDef.short}): ${formatRupiah(cleanNominal)}`);
+            }
         }
 
         function open12MonthsModal(residentId) {
@@ -5812,10 +5848,19 @@ Terima kasih atas partisipasi dan kerjasamanya.
         async function save12MonthsNominal() {
             if (!isAdmin || !editing12MonthsId) return;
             const resId = editing12MonthsId;
+            const activeYr = String(state.settings.year || '2026');
             const cleanMonths = { ...temp12MonthsObj };
-            state.residents = state.residents.map(r => r.id === resId ? { ...r, months: cleanMonths } : r);
+            let updatedResidentObj = null;
+            state.residents = state.residents.map(r => {
+                if (r.id !== resId) return r;
+                const nextByYear = { ...(r.monthsByYear || {}), [activeYr]: cleanMonths };
+                updatedResidentObj = { ...r, months: cleanMonths, monthsYear: activeYr, monthsByYear: nextByYear };
+                return updatedResidentObj;
+            });
             closeModal('modal-12months');
-            await writeAtomicPathToFirebase(`residents/${resId}/months`, cleanMonths, true, 'Nominal iuran 12 bulan berhasil diperbarui!');
+            if (updatedResidentObj) {
+                await writeAtomicPathToFirebase(`residents/${resId}`, updatedResidentObj, true, `Nominal iuran 12 bulan (${activeYr}) diperbarui!`);
+            }
         }
 
         // =====================================================================
