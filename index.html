@@ -780,65 +780,87 @@
                 </div>
 
                 <!-- Form Pengajuan Surat Pengantar RT -->
-                <div id="srv-panel-surat" class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                <div id="srv-panel-surat" class="space-y-3">
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-sm text-slate-800 dark:text-slate-100">Pengajuan Surat Pengantar RT</h2>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Ajukan langsung ke portal untuk di-ACC &amp; cetak Ketua/Sekretaris RT</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 class="font-bold text-sm text-slate-800 dark:text-slate-100">Pengajuan Surat Pengantar RT</h2>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Pilih jenis surat & pengurus tujuan pengiriman WA</p>
-                        </div>
+
+                        <form onsubmit="submitLetterRequest(event, false)" class="space-y-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tujuan Pengurus <span class="text-rose-500">*</span></label>
+                                <select id="let-recipient" class="w-full bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-emerald-950 dark:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <option value="ketua">Ketua RT</option>
+                                    <option value="sekretaris">Sekretaris RT</option>
+                                    <option value="bendahara">Bendahara RT</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Surat Pengantar <span class="text-rose-500">*</span></label>
+                                <select id="let-jenis" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+                                    <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+                                    <option value="Surat Pengantar KTP / KK">Surat Pengantar KTP / KK</option>
+                                    <option value="Surat Pengantar SKCK">Surat Pengantar SKCK</option>
+                                    <option value="Surat Pengantar Lainnya">Surat Pengantar Lainnya</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="let-nama" required placeholder="Bpk. Budi Pratama" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Blok / No. Rumah <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="let-blok" required placeholder="A-03" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. WA Pemohon <span class="text-slate-400 font-normal">(opsional, untuk notif ACC)</span></label>
+                                <input type="tel" id="let-wa" placeholder="0812xxxxxxxx" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Keperluan Detail <span class="text-rose-500">*</span></label>
+                                <textarea id="let-keperluan" rows="3" required placeholder="Contoh: Pengantar pengurusan dokumen kependudukan di Kelurahan..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
+                                    <i data-lucide="send-horizontal" class="w-4 h-4"></i>
+                                    <span>Ajukan ke Portal</span>
+                                </button>
+                                <button type="button" onclick="submitLetterRequest(null, true)" class="bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                    <span>Ajukan &amp; WA</span>
+                                </button>
+                            </div>
+                            <button type="button" onclick="openLetterDraftPreview()" class="w-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-800 dark:text-slate-100 font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                <span>Pratinjau Draf Surat</span>
+                            </button>
+                        </form>
                     </div>
 
-                    <form onsubmit="sendLetterRequestWA(event)" class="space-y-3 pt-1">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Kirim Permohonan ke Pengurus <span class="text-rose-500">*</span></label>
-                            <select id="let-recipient" class="w-full bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-emerald-950 dark:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                                <option value="ketua">Ketua RT</option>
-                                <option value="sekretaris">Sekretaris RT</option>
-                                <option value="bendahara">Bendahara RT</option>
-                            </select>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-xs text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                                <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-700 dark:text-emerald-400"></i>
+                                <span>Status Pengajuan Surat Warga</span>
+                            </h3>
+                            <span id="citizen-letter-req-count" class="text-[10px] font-bold text-slate-400">0 Pengajuan</span>
                         </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Surat Pengantar <span class="text-rose-500">*</span></label>
-                            <select id="let-jenis" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                                <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
-                                <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
-                                <option value="Surat Pengantar KTP / KK">Surat Pengantar KTP / KK</option>
-                                <option value="Surat Pengantar SKCK">Surat Pengantar SKCK</option>
-                                <option value="Surat Pengantar Lainnya">Surat Pengantar Lainnya</option>
-                            </select>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-                                <input type="text" id="let-nama" required placeholder="Bpk. Budi Pratama" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Blok / No. Rumah <span class="text-rose-500">*</span></label>
-                                <input type="text" id="let-blok" required placeholder="A-03" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Keperluan Detail <span class="text-rose-500">*</span></label>
-                            <textarea id="let-keperluan" rows="3" required placeholder="Contoh: Pengantar pengurusan dokumen kependudukan di Kelurahan..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button type="button" onclick="openLetterDraftPreview()" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-800 dark:text-slate-100 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5">
-                                <i data-lucide="eye" class="w-4 h-4"></i>
-                                <span>Pratinjau Surat</span>
-                            </button>
-                            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-xs">
-                                <i data-lucide="send" class="w-4 h-4"></i>
-                                <span>Kirim ke WA</span>
-                            </button>
-                        </div>
-                    </form>
+                        <div id="list-citizen-letter-requests" class="space-y-2"></div>
+                    </div>
                 </div>
 
                 <!-- Form Laporan / Aduan Lingkungan & Izin Tamu 1x24 Jam -->
@@ -1313,6 +1335,23 @@
                             <div id="list-admin-reports" class="space-y-1.5"></div>
                         </div>
 
+                        <!-- Antrean Permohonan Surat Warga (ACC & Cetak Ketua/Sekretaris RT) -->
+                        <div id="adm-card-letter-requests" class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-emerald-200/90 dark:border-emerald-800/70 shadow-xs space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                                        <i data-lucide="file-check" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-extrabold text-sm text-slate-800 dark:text-slate-100">Antrean Permohonan Surat Warga</h3>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Klik Approve &amp; Cetak untuk terbitkan nomor &amp; PDF resmi</p>
+                                    </div>
+                                </div>
+                                <span id="adm-letter-req-count" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200 shrink-0">0 Menunggu</span>
+                            </div>
+                            <div id="list-admin-letter-requests" class="space-y-2"></div>
+                        </div>
+
                         <!-- Penomoran Otomatis & Arsip Surat Pengantar -->
                         <div id="adm-card-letters" class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
@@ -1537,7 +1576,7 @@
 
                         <!-- Utilitas Kode GitHub & Laporan Grup WA -->
                         <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-xs space-y-2">
-                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Utilitas GitHub Pages & Bagikan Link Warga (v4.7):</p>
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Utilitas GitHub Pages & Bagikan Link Warga (v4.8):</p>
                             <div class="grid grid-cols-2 gap-2">
                                 <button type="button" onclick="copyAllHtmlCode()" class="bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold text-xs py-2.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5">
                                     <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
@@ -2796,7 +2835,11 @@
                 emPln: '123',
                 emDamkar: '113',
                 monthlyFee: 35000,
-                adminPin: '123456'
+                adminPin: '123456',
+                letterSeq: 1,
+                letterArchive: [],
+                letterRequests: [],
+                citizenReports: []
             },
             transactions: [],
             residents: [],
@@ -3046,6 +3089,7 @@
                 },
                 letterSeq: Math.max(1, Number(val.letterSeq) || 1),
                 letterArchive: Array.isArray(val.letterArchive) ? val.letterArchive.slice(0, 30) : [],
+                letterRequests: Array.isArray(val.letterRequests) ? val.letterRequests.slice(0, 40) : [],
                 citizenReports: Array.isArray(val.citizenReports) ? val.citizenReports.slice(0, 25) : []
             };
         }
@@ -3539,6 +3583,7 @@
                 monthlyFee, adminPin, rolePins,
                 letterSeq: Math.max(1, Number(state.settings.letterSeq) || 1),
                 letterArchive: Array.isArray(state.settings.letterArchive) ? state.settings.letterArchive : [],
+                letterRequests: Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : [],
                 citizenReports: Array.isArray(state.settings.citizenReports) ? state.settings.citizenReports : [],
                 updatedBy: getActiveOfficerLabel()
             };
@@ -3707,6 +3752,7 @@
             document.getElementById('adm-iuran-status-pills')?.classList.toggle('hidden', !perms.canEditIuran);
             document.getElementById('adm-card-dkm')?.classList.toggle('hidden', !perms.canManageDkm);
             document.getElementById('adm-card-letters')?.classList.toggle('hidden', !perms.canManageLetterArchive);
+            document.getElementById('adm-card-letter-requests')?.classList.toggle('hidden', !perms.canManageLetterArchive);
 
             const kasTitle = document.getElementById('adm-kas-panel-title');
             if (kasTitle) {
@@ -3779,6 +3825,10 @@
                 pills.push(`<button type="button" onclick="switchAdminSubTab('iuran'); setAdminIuranStatusFilter('unpaid');" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">${monthStats.unpaidKK} KK Belum Setor</button>`);
             }
             if (role === 'Ketua RT' || role === 'Sekretaris RT') {
+                const pendingLetters = (Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : []).filter(r => (r.status || 'Menunggu ACC') === 'Menunggu ACC').length;
+                if (pendingLetters > 0) {
+                    pills.push(`<button type="button" onclick="switchAdminSubTab('info')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold bg-amber-400 text-slate-950">${pendingLetters} Surat Menunggu ACC</button>`);
+                }
                 pills.push(`<button type="button" onclick="switchAdminSubTab('info')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800">${openReports} Laporan Aktif • Surat #${nextLetter}</button>`);
             }
             if (role === 'Ketua DKM') {
@@ -4612,6 +4662,7 @@
                 }).join('');
             }
             if (typeof renderCitizenReportsList === 'function') renderCitizenReportsList();
+            if (typeof renderCitizenLetterRequestsList === 'function') renderCitizenLetterRequestsList();
 
             const s = state.settings;
             const contactsBox = document.getElementById('list-beranda-contacts');
@@ -6250,23 +6301,268 @@ Terima kasih atas partisipasi dan kerjasamanya.
         }
 
         function sendLetterRequestWA(e) {
-            e.preventDefault();
+            return submitLetterRequest(e, true);
+        }
+
+        async function submitLetterRequest(e, alsoSendWA = false) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
             const s = state.settings;
             const recipientKey = document.getElementById('let-recipient').value;
             const target = getSelectedOfficerTarget(recipientKey);
             const jenis = document.getElementById('let-jenis').value;
             const nama = document.getElementById('let-nama').value.trim();
             const blok = document.getElementById('let-blok').value.trim().toUpperCase();
+            const waPhone = document.getElementById('let-wa')?.value.trim() || '';
             const keperluan = document.getElementById('let-keperluan').value.trim();
 
-            const msg = `Assalamu'alaikum / Halo *${target.name}* (${target.role} ${s.rtName}),\n\nSaya warga *${s.rtName}* (${s.areaName}) mengajukan permohonan surat pengantar:\n\n• *Jenis Surat:* ${jenis}\n• *Nama Pemohon:* ${nama}\n• *Blok / No. Rumah:* ${blok}\n• *Keperluan:* ${keperluan}\n\nMohon bantuannya untuk proses surat pengantar tersebut. Terima kasih.`;
+            if (!nama || !blok || !keperluan) {
+                showToast('Mohon lengkapi Nama, Blok/No. Rumah, dan Keperluan Detail.');
+                return;
+            }
 
-            if (!target.phone) {
-                showToast(`Nomor WA ${target.role} belum diatur pengurus. Mengarahkan ke pilihan kontak WA.`);
+            const newReq = {
+                id: 'req_' + Date.now(),
+                recipientKey,
+                recipientRole: target.role,
+                jenis,
+                nama,
+                blok,
+                waPhone,
+                keperluan,
+                status: 'Menunggu ACC',
+                letterNumber: '',
+                verifyCode: '',
+                approvedBy: '',
+                approvedAt: 0,
+                rejectReason: '',
+                dateLabel: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                createdAt: Date.now()
+            };
+
+            const prevList = Array.isArray(s.letterRequests) ? s.letterRequests : [];
+            const nextList = [newReq, ...prevList].slice(0, 40);
+            state.settings = { ...state.settings, letterRequests: nextList };
+
+            if (db) {
+                try {
+                    updateCloudBadge('syncing');
+                    await db.ref('settings/letterRequests').set(nextList);
+                    updateCloudBadge('live');
+                } catch (err) {
+                    updateCloudBadge('offline');
+                }
+            }
+            safeStorageSet(window.localStorage, CACHE_STORAGE_KEY, JSON.stringify(state));
+            document.getElementById('let-keperluan').value = '';
+            renderAll(true);
+            showToast(alsoSendWA ? 'Permohonan disimpan ke portal & membuka WhatsApp!' : 'Permohonan surat tersimpan! Menunggu ACC Ketua / Sekretaris RT.');
+
+            if (alsoSendWA) {
+                const msg = `Assalamu'alaikum / Halo *${target.name}* (${target.role} ${s.rtName}),\n\nSaya warga *${s.rtName}* (${s.areaName}) telah mengajukan permohonan surat pengantar di Portal RT:\n\n• *Jenis Surat:* ${jenis}\n• *Nama Pemohon:* ${nama}\n• *Blok / No. Rumah:* ${blok}\n• *Keperluan:* ${keperluan}\n\nMohon bantuannya untuk klik *Approve & Cetak* di Portal Admin. Terima kasih.`;
+                if (!target.phone) {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                } else {
+                    window.open(`https://wa.me/${target.phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                }
+            }
+        }
+
+        function renderCitizenLetterRequestsList() {
+            const box = document.getElementById('list-citizen-letter-requests');
+            const cnt = document.getElementById('citizen-letter-req-count');
+            const list = Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : [];
+            if (cnt) cnt.textContent = `${list.length} Pengajuan`;
+            if (!box) return;
+            if (!list.length) {
+                box.innerHTML = `<p class="text-center text-xs text-slate-400 py-2">Belum ada pengajuan surat di portal.</p>`;
+                return;
+            }
+            box.innerHTML = list.slice(0, 15).map(req => {
+                const st = req.status || 'Menunggu ACC';
+                const stClass = st === 'Disetujui'
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                    : (st === 'Ditolak' ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-300');
+                return `
+                <div class="bg-slate-50 dark:bg-slate-900/70 rounded-xl p-3 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 truncate">${escapeHtml(req.jenis)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${stClass}">${escapeHtml(st)}</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(req.nama)} <span class="font-semibold text-emerald-700 dark:text-emerald-300">(${escapeHtml(req.blok)})</span> <span class="font-normal text-[10px] text-slate-400">• ${escapeHtml(req.dateLabel || '')}</span></p>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">${escapeHtml(req.keperluan)}</p>
+                    ${st === 'Disetujui' && req.letterNumber ? `
+                        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                            <span class="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 truncate">No: ${escapeHtml(req.letterNumber)}</span>
+                            <button type="button" onclick="openApprovedLetterPreview('${escapeHtml(req.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold shrink-0">Lihat / Cetak</button>
+                        </div>
+                    ` : ''}
+                    ${st === 'Ditolak' && req.rejectReason ? `<p class="text-[10px] text-rose-600 dark:text-rose-400">Catatan: ${escapeHtml(req.rejectReason)}</p>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        function populateLetterPreviewSheet(meta, showArchiveButton = false) {
+            const s = state.settings;
+            document.getElementById('doc-rt-name').textContent = s.rtName;
+            document.getElementById('doc-area-name').textContent = s.areaName;
+            document.querySelectorAll('.doc-rt-inline').forEach(el => { el.textContent = s.rtName; });
+            document.querySelectorAll('.doc-area-inline').forEach(el => { el.textContent = s.areaName; });
+            document.getElementById('doc-jenis').textContent = (meta.jenis || 'SURAT PENGANTAR').toUpperCase();
+            document.getElementById('doc-nomor').textContent = meta.nomor || '-';
+            document.getElementById('doc-nama').textContent = meta.nama || '-';
+            document.getElementById('doc-blok').textContent = meta.blok || '-';
+            document.getElementById('doc-keperluan').textContent = meta.keperluan || '-';
+            document.getElementById('doc-tanggal').textContent = meta.tanggal || '-';
+            document.getElementById('doc-ketua').textContent = s.chairman;
+
+            const verifyEl = document.getElementById('doc-verify-code');
+            if (verifyEl) verifyEl.textContent = `Kode: ${meta.verifyCode || 'RT04-SP'}`;
+            renderQrIntoBox(document.getElementById('doc-qr-stamp'), `${meta.nomor}|${meta.nama}|${meta.blok}|${meta.verifyCode}`, 2);
+
+            currentLetterPreviewMeta = meta;
+            const archBtn = document.getElementById('btn-archive-letter-admin');
+            if (archBtn) archBtn.classList.toggle('hidden', !showArchiveButton);
+            openModal('modal-letter-preview');
+        }
+
+        function openApprovedLetterPreview(reqId) {
+            const list = Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : [];
+            const req = list.find(r => r.id === reqId);
+            if (!req || req.status !== 'Disetujui') return;
+            const dt = req.approvedAt ? new Date(req.approvedAt) : new Date();
+            const tanggalStr = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            populateLetterPreviewSheet({
+                id: req.id,
+                nomor: req.letterNumber,
+                jenis: req.jenis,
+                nama: req.nama,
+                blok: req.blok,
+                keperluan: req.keperluan,
+                tanggal: tanggalStr,
+                verifyCode: req.verifyCode || 'RT04-ACC'
+            }, false);
+        }
+
+        async function approveLetterRequest(reqId) {
+            if (!isAdmin || !getRolePermissions().canManageLetterArchive) return;
+            const list = Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : [];
+            const req = list.find(r => r.id === reqId);
+            if (!req) return;
+
+            const s = state.settings;
+            const now = new Date();
+            const monthRoman = MONTH_DEFS[now.getMonth()] ? MONTH_DEFS[now.getMonth()].roman : 'XII';
+            const tanggalStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            const rtShort = s.rtName.split('/')[0].replace(/\s+/g, '');
+            const curSeq = Math.max(1, Number(s.letterSeq) || 1);
+            const seqPadded = String(curSeq).padStart(3, '0');
+            const nomorSurat = `${seqPadded}/SP-${rtShort}/${monthRoman}/${s.year}`;
+            const verifyCode = `RT04-${seqPadded}-${String(req.blok || '').replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'WRG'}`;
+            const officer = getActiveOfficerLabel();
+
+            const nextSeq = curSeq + 1;
+            const approvedMeta = {
+                id: 'let_' + Date.now(),
+                nomor: nomorSurat,
+                jenis: req.jenis,
+                nama: req.nama,
+                blok: req.blok,
+                keperluan: req.keperluan,
+                tanggal: tanggalStr,
+                verifyCode,
+                by: officer,
+                createdAt: Date.now()
+            };
+            const prevArchive = Array.isArray(s.letterArchive) ? s.letterArchive : [];
+            const newArchive = [approvedMeta, ...prevArchive].slice(0, 30);
+            const newRequests = list.map(r => r.id === reqId ? {
+                ...r,
+                status: 'Disetujui',
+                letterNumber: nomorSurat,
+                verifyCode,
+                approvedBy: officer,
+                approvedAt: Date.now()
+            } : r);
+
+            state.settings = {
+                ...state.settings,
+                letterSeq: nextSeq,
+                letterArchive: newArchive,
+                letterRequests: newRequests
+            };
+            recordAdminActivity('Approve Surat', `${nomorSurat} • ${req.nama}`);
+            if (db) {
+                try {
+                    updateCloudBadge('syncing');
+                    await db.ref('settings').update({
+                        letterSeq: nextSeq,
+                        letterArchive: newArchive,
+                        letterRequests: newRequests
+                    });
+                    updateCloudBadge('live');
+                } catch (err) {
+                    updateCloudBadge('offline');
+                }
+            }
+            safeStorageSet(window.localStorage, CACHE_STORAGE_KEY, JSON.stringify(state));
+            renderAll(true);
+            showToast(`Surat ${nomorSurat} disetujui! Siap cetak / simpan PDF.`);
+            populateLetterPreviewSheet(approvedMeta, false);
+        }
+
+        async function rejectLetterRequest(reqId) {
+            if (!isAdmin || !getRolePermissions().canManageLetterArchive) return;
+            const list = Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : [];
+            const req = list.find(r => r.id === reqId);
+            if (!req) return;
+            const newRequests = list.map(r => r.id === reqId ? {
+                ...r,
+                status: 'Ditolak',
+                approvedBy: getActiveOfficerLabel(),
+                approvedAt: Date.now(),
+                rejectReason: 'Perlu konfirmasi ulang dengan pengurus RT'
+            } : r);
+            state.settings = { ...state.settings, letterRequests: newRequests };
+            recordAdminActivity('Tolak Surat', `${req.nama} (${req.blok})`);
+            if (db) { try { await db.ref('settings/letterRequests').set(newRequests); } catch (e) {} }
+            safeStorageSet(window.localStorage, CACHE_STORAGE_KEY, JSON.stringify(state));
+            renderAll(true);
+            showToast('Permohonan surat ditandai Ditolak.');
+        }
+
+        async function deleteLetterRequest(reqId) {
+            if (!isAdmin || !getRolePermissions().canManageLetterArchive) return;
+            const list = Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : [];
+            const newRequests = list.filter(r => r.id !== reqId);
+            state.settings = { ...state.settings, letterRequests: newRequests };
+            if (db) { try { await db.ref('settings/letterRequests').set(newRequests); } catch (e) {} }
+            safeStorageSet(window.localStorage, CACHE_STORAGE_KEY, JSON.stringify(state));
+            renderAll(true);
+            showToast('Data permohonan surat dihapus.');
+        }
+
+        function notifyLetterRequestWA(reqId) {
+            const list = Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : [];
+            const req = list.find(r => r.id === reqId);
+            if (!req) return;
+            const s = state.settings;
+            let phone = normalizeWaNumber(req.waPhone);
+            if (!phone) {
+                const normBlok = String(req.blok || '').trim().toUpperCase();
+                const res = state.residents.find(r => String(r.block || '').trim().toUpperCase() === normBlok);
+                if (res && res.phone) phone = normalizeWaNumber(res.phone);
+            }
+            const statusLine = req.status === 'Disetujui'
+                ? `telah *DISETUJUI* dengan Nomor Surat: *${req.letterNumber}*. Silakan cetak PDF langsung melalui Portal Digital ${s.rtName} atau ambil di sekretariat.`
+                : (req.status === 'Ditolak'
+                    ? `saat ini *BELUM DAPAT DIPROSES* (${req.rejectReason || 'silakan hubungi pengurus'}).`
+                    : `sedang dalam antrean *Menunggu ACC* pengurus ${s.rtName}.`);
+            const msg = `Assalamu'alaikum / Halo *${req.nama}* (Blok ${req.blok}),\n\nPermohonan *${req.jenis}* Anda ${statusLine}\n\nTerima kasih.\n— *${getActiveOfficerLabel()} ${s.rtName}*`;
+            if (!phone) {
                 window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
                 return;
             }
-            window.open(`https://wa.me/${target.phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         }
 
         function renderQrIntoBox(el, text, cellSize = 3) {
@@ -6302,24 +6598,8 @@ Terima kasih atas partisipasi dan kerjasamanya.
             const seqPadded = String(Math.max(1, Number(s.letterSeq) || 1)).padStart(3, '0');
             const nomorSurat = `${seqPadded}/SP-${rtShort}/${monthRoman}/${s.year}`;
 
-            document.getElementById('doc-rt-name').textContent = s.rtName;
-            document.getElementById('doc-area-name').textContent = s.areaName;
-            document.querySelectorAll('.doc-rt-inline').forEach(el => { el.textContent = s.rtName; });
-            document.querySelectorAll('.doc-area-inline').forEach(el => { el.textContent = s.areaName; });
-            document.getElementById('doc-jenis').textContent = jenis.toUpperCase();
-            document.getElementById('doc-nomor').textContent = nomorSurat;
-            document.getElementById('doc-nama').textContent = nama;
-            document.getElementById('doc-blok').textContent = blok;
-            document.getElementById('doc-keperluan').textContent = keperluan;
-            document.getElementById('doc-tanggal').textContent = tanggalStr;
-            document.getElementById('doc-ketua').textContent = s.chairman;
-
             const verifyCode = `RT04-${seqPadded}-${blok.replace(/[^A-Z0-9]/g, '') || 'WRG'}`;
-            const verifyEl = document.getElementById('doc-verify-code');
-            if (verifyEl) verifyEl.textContent = `Kode: ${verifyCode}`;
-            renderQrIntoBox(document.getElementById('doc-qr-stamp'), `${nomorSurat}|${nama}|${blok}|${verifyCode}`, 2);
-
-            currentLetterPreviewMeta = {
+            populateLetterPreviewSheet({
                 id: 'let_' + Date.now(),
                 nomor: nomorSurat,
                 jenis,
@@ -6328,11 +6608,7 @@ Terima kasih atas partisipasi dan kerjasamanya.
                 keperluan,
                 tanggal: tanggalStr,
                 verifyCode
-            };
-            const archBtn = document.getElementById('btn-archive-letter-admin');
-            if (archBtn) archBtn.classList.toggle('hidden', !(isAdmin && getRolePermissions().canManageLetterArchive));
-
-            openModal('modal-letter-preview');
+            }, isAdmin && getRolePermissions().canManageLetterArchive);
         }
 
         async function archiveAndIncrementLetter() {
@@ -6512,6 +6788,60 @@ Terima kasih atas partisipasi dan kerjasamanya.
                             </div>
                         </div>
                     `).join('');
+            }
+
+            const reqBox = document.getElementById('list-admin-letter-requests');
+            const reqCnt = document.getElementById('adm-letter-req-count');
+            const reqs = Array.isArray(state.settings.letterRequests) ? state.settings.letterRequests : [];
+            const pendingReqs = reqs.filter(r => (r.status || 'Menunggu ACC') === 'Menunggu ACC').length;
+            if (reqCnt) {
+                reqCnt.textContent = `${pendingReqs} Menunggu`;
+                reqCnt.className = pendingReqs > 0
+                    ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950 shrink-0'
+                    : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200 shrink-0';
+            }
+            if (reqBox) {
+                reqBox.innerHTML = !reqs.length
+                    ? `<p class="text-center text-xs text-slate-400 py-2">Belum ada permohonan surat dari warga.</p>`
+                    : reqs.map(req => {
+                        const st = req.status || 'Menunggu ACC';
+                        const isPending = st === 'Menunggu ACC';
+                        const isApproved = st === 'Disetujui';
+                        const stClass = isApproved
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                            : (st === 'Ditolak' ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-300');
+                        return `
+                        <div class="bg-slate-50 dark:bg-slate-900/70 rounded-xl p-3 border border-slate-200/80 dark:border-slate-700 space-y-2 text-xs">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(req.nama)} <span class="text-emerald-700 dark:text-emerald-300">(${escapeHtml(req.blok)})</span></p>
+                                    <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">${escapeHtml(req.jenis)} • <span class="font-normal text-slate-400">${escapeHtml(req.dateLabel || '')}</span></p>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${stClass}">${escapeHtml(st)}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">${escapeHtml(req.keperluan)}</p>
+                            ${isApproved && req.letterNumber ? `<p class="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300">No. Surat: ${escapeHtml(req.letterNumber)} (${escapeHtml(req.approvedBy || 'Admin')})</p>` : ''}
+                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                ${isPending ? `
+                                    <button type="button" onclick="approveLetterRequest('${escapeHtml(req.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold flex items-center gap-1">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                        <span>Approve &amp; Cetak</span>
+                                    </button>
+                                    <button type="button" onclick="rejectLetterRequest('${escapeHtml(req.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 text-[10px] font-bold">Tolak</button>
+                                ` : ''}
+                                ${isApproved ? `
+                                    <button type="button" onclick="openApprovedLetterPreview('${escapeHtml(req.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold flex items-center gap-1">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                        <span>Cetak Ulang</span>
+                                    </button>
+                                ` : ''}
+                                <button type="button" onclick="notifyLetterRequestWA('${escapeHtml(req.id)}')" class="px-2.5 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-[10px] font-bold">Kirim WA</button>
+                                <button type="button" onclick="deleteLetterRequest('${escapeHtml(req.id)}')" aria-label="Hapus permohonan" class="ml-auto p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-900/40">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>`;
+                    }).join('');
             }
 
             const nextSeqEl = document.getElementById('adm-next-letter-num');
